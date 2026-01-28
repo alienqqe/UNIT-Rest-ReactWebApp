@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="itemContainer" style="-fx-background-color: transparent;" stylesheets="@../main.css"
+      xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.ics.ui.timetable.TimetableItemController">
+   <children>
+      <VBox spacing="4.0" styleClass="class-block" VBox.vgrow="ALWAYS">
+         <children>
+            <VBox spacing="1.0" styleClass="class-block-top" VBox.vgrow="ALWAYS">
+               <children>
+                  <!-- dynamic -->
+                  <Label fx:id="timetableCourseNameLabel" styleClass="class-course-title"/>
+                  <!-- dynamic -->
+                  <Label fx:id="timetableStatisticsLabel" styleClass="class-course-code"/>
+               </children>
+            </VBox>
+
+            <HBox spacing="6.0" styleClass="class-block-bottom">
+               <children>
+                  <!-- dynamic (translated via keys in controller) -->
+                  <Label fx:id="timetableTypeLabel" styleClass="chip"/>
+               </children>
+            </HBox>
+         </children>
+
+         <VBox.margin>
+            <Insets left="5.0" right="5.0" />
+         </VBox.margin>
+      </VBox>
+   </children>
+</VBox>

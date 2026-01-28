@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="root" prefHeight="700.0" prefWidth="1200.0" stylesheets="@main.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.ui.Controller">
+    <left>
+        <VBox spacing="24.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+            <children>
+                <HBox spacing="10.0">
+                    <children>
+                        <Label styleClass="brand-logo" text="U" />
+                        <VBox>
+                            <children>
+                                <Label styleClass="brand-text-main" text="UNIT" />
+                                <Label styleClass="brand-text-sub" text="Timetable Hub" />
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+                <VBox spacing="5.0">
+                    <children>
+                        <Label styleClass="sidebar-section-title" text="MAIN" />
+                        <VBox spacing="8.0" VBox.vgrow="NEVER">
+                            <children>
+                                <Button fx:id="dashboardButton" mnemonicParsing="false" onAction="#onDashboardButtonAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Dashboard" VBox.vgrow="NEVER" />
+                                <Button fx:id="timetableButton" mnemonicParsing="false" onAction="#onTimetableButtonAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Timetable" />
+                                <Button fx:id="coursesButton" mnemonicParsing="false" onAction="#onCoursesButtonAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Courses" />
+                                <Button fx:id="assessmentsButton" mnemonicParsing="false" onAction="#onAssessmentsButtonAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Assessments" />
+                                <Button fx:id="consultationsButton" mnemonicParsing="false" onAction="#onConsultationsButtonAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Consultations" />
+                            </children>
+                        </VBox>
+                        <Label styleClass="sidebar-section-title" text="ADMIN" />
+                        <VBox spacing="8.0" VBox.vgrow="NEVER">
+                            <children>
+                                <Button fx:id="adminMajorsButton" mnemonicParsing="false" onAction="#onAdminMajorsAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Majors &amp; Groups" />
+                                <Button fx:id="adminUsersButton" mnemonicParsing="false" onAction="#onAdminUsersAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Users &amp; Roles" />
+                                <Button fx:id="adminCoursesButton" mnemonicParsing="false" onAction="#onAdminCoursesAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Courses" />
+                                <Button fx:id="adminRoomsButton" mnemonicParsing="false" onAction="#onAdminRoomsAction" prefHeight="40.0" prefWidth="250.0" styleClass="nav-link" text="Rooms &amp; Resources" />
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+
+                <Pane VBox.vgrow="ALWAYS" />
+                <HBox spacing="8.0" styleClass="sidebar-footer" VBox.vgrow="NEVER">
+                    <children>
+                        <HBox styleClass="user-mini" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label fx:id="avatarLetterLabel" styleClass="user-mini-avatar" text="A" />
+                                <VBox HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <Label fx:id="userNameLabel" styleClass="user-mini-name" text="Andrii" VBox.vgrow="ALWAYS">
+                                            <font>
+                                                <Font name="System Bold" size="12.0" />
+                                            </font>
+                                        </Label>
+                                        <Label fx:id="userRoleLabel" styleClass="user-mini-role" text="STUDENT" VBox.vgrow="ALWAYS" />
+                                    </children>
+                                </VBox>
+                            </children>
+                            <HBox.margin>
+                                <Insets />
+                            </HBox.margin>
+                        </HBox>
+                        <Button onAction="#onSettingsButtonAction" styleClass="user-mini-settings" text="⚙" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </left>
+    <center>
+        <ScrollPane fitToHeight="true" fitToWidth="true" BorderPane.alignment="CENTER">
+            <content>
+                <VBox>
+                    <children>
+                        <HBox alignment="CENTER_LEFT" styleClass="topbar">
+                            <children>
+                                <VBox styleClass="topbar-title" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <Label fx:id="screenTitleLabel" styleClass="topbar-title-main" text="Dashboard" />
+                                        <Label fx:id="screenDescriptionLabel" styleClass="topbar-subtitle" text="Overview of your day, classes and events" wrapText="true" />
+                                    </children>
+                                </VBox>
+                        <Button fx:id="backButton" managed="false" mnemonicParsing="false" onAction="#onBackButtonAction" text="← Back" visible="false">
+                           <styleClass>
+                              <String fx:value="action-button" />
+                              <String fx:value="action-button--default" />
+                           </styleClass>
+                        </Button>
+                            </children>
+                            <VBox.margin>
+                                <Insets bottom="20.0" />
+                            </VBox.margin>
+                        </HBox>
+                        <StackPane fx:id="contentStackPane" VBox.vgrow="ALWAYS" />
+                    </children>
+                    <padding>
+                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                    </padding>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

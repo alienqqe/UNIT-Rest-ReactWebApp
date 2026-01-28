@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="content" stylesheets="@../main.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.ui.courses.CoursesController">
+   <children>
+      <VBox spacing="10.0" styleClass="card">
+         <children>
+            <HBox alignment="CENTER_LEFT" styleClass="card-header">
+               <children>
+                  <VBox spacing="2.0">
+                     <children>
+                        <Label fx:id="coursesTitle" styleClass="card-title" text="My courses" />
+                        <Label fx:id="coursesSubtitle" styleClass="card-subtitle" text="Academic year &amp; enrolled groups" />
+                     </children>
+                  </VBox>
+                  <Region HBox.hgrow="ALWAYS" />
+                  <HBox alignment="CENTER_RIGHT" spacing="8.0" styleClass="courses-header-controls">
+                     <children>
+                        <Label styleClass="card-subtitle" text="Year Enrollment" />
+                        <ComboBox fx:id="yearEnrollmentComboBox" prefWidth="220.0" styleClass="chip" />
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+            <HBox spacing="8.0" styleClass="courses-tabs">
+               <children>
+                  <Button fx:id="myCoursesButton" onAction="#onMyCoursesButtonAction" styleClass="courses-tab" text="My courses" />
+                  <Button fx:id="availableCoursesButton" onAction="#onAvailableCoursesButtonAction" styleClass="courses-tab" text="Available courses" />
+               </children>
+            </HBox>
+            <HBox spacing="8.0" styleClass="courses-summary">
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label fx:id="enrolledCoursesLabel" styleClass="chip" text="Enrolled courses: 6" />
+                        <Label fx:id="creditsLabel" styleClass="chip" text="Credits: 42" />
+                     </children>
+                  </HBox>
+                  <HBox spacing="8.0">
+                     <children>
+                        <HBox alignment="CENTER" spacing="8.0">
+                           <children>
+                              <Label styleClass="card-subtitle" text="Requirement" />
+                              <ComboBox fx:id="requirementComboBox" prefWidth="150.0" styleClass="chip" />
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER" spacing="8.0">
+                           <children>
+                              <Label styleClass="card-subtitle" text="Semester" />
+                              <ComboBox fx:id="semesterComboBox" prefWidth="150.0" styleClass="chip" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+            <VBox fx:id="coursesContainer" spacing="8.0" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<?import java.lang.String?>
+<VBox spacing="8.0" styleClass="course-card" stylesheets="@../../main.css" xmlns="http://javafx.com/javafx/25"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.ui.admin.majors.AdminMajorItemController">
+    <children>
+        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="course-header">
+            <children>
+                <VBox spacing="4.0" styleClass="course-header-main">
+                    <children>
+                        <Label fx:id="nameLabel" styleClass="course-name" text="Informatics BSc"/>
+                        <HBox spacing="6.0" styleClass="course-code-line">
+                            <children>
+                                <Label fx:id="codeLabel" styleClass="course-code" text="INF-BSC"/>
+                                <Label text="•"/>
+                                <Label fx:id="yearLabel" styleClass="course-credits" text="3 years · 180 ECTS"/>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <HBox alignment="CENTER_RIGHT" spacing="8.0" styleClass="course-available-actions">
+                    <children>
+                        <Button onAction="#onEditButtonAction" styleClass="view-timetable-btn" text="Edit major">
+                            <styleClass>
+                                <String fx:value="action-button"/>
+                                <String fx:value="action-button--default"/>
+                            </styleClass>
+                        </Button>
+                        <Button onAction="#onDeleteButtonAction" styleClass="view-timetable-btn" text="Delete major">
+                            <styleClass>
+                                <String fx:value="action-button"/>
+                                <String fx:value="action-button--default"/>
+                            </styleClass>
+                        </Button>
+                    </children>
+                </HBox>
+            </children>
+        </HBox>
+    </children>
+</VBox>

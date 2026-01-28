@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="content" stylesheets="@../main.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.ui.timetable.TimetableController">
+
+   <children>
+      <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+         <children>
+            <HBox alignment="CENTER_LEFT" styleClass="card-header">
+               <children>
+                  <VBox spacing="2.0">
+                     <children>
+                        <!-- static -->
+                        <Label fx:id="weekTitleLabel" styleClass="card-title" text="%timetable.week.title" />
+                        <!-- dynamic -->
+                        <Label fx:id="statisticsLabel" styleClass="card-subtitle" />
+                     </children>
+                  </VBox>
+
+                  <Region HBox.hgrow="ALWAYS" />
+
+                  <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                     <children>
+                        <Button onAction="#onPrevWeekButtonAction" styleClass="chip" text="%timetable.week.prev" />
+                        <Button onAction="#onThisWeekButtonAction" styleClass="chip" text="%timetable.week.this" />
+                        <Button onAction="#onNextWeekButtonAction" styleClass="chip" text="%timetable.week.next" />
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+
+            <GridPane fx:id="timetableGrid" hgap="0" style="-fx-background-color: transparent;" styleClass="timetable-grid" vgap="0" VBox.vgrow="ALWAYS">
+
+               <children>
+                  <!-- day headers: static day name via keys, dynamic date -->
+                  <VBox spacing="2.0" styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                     <children>
+                        <Label styleClass="timetable-day-name" text="%timetable.day.mon" />
+                        <Label fx:id="mondayDateLabel" styleClass="timetable-day-date" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="2.0" styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                     <children>
+                        <Label styleClass="timetable-day-name" text="%timetable.day.tue" />
+                        <Label fx:id="tuesdayDateLabel" styleClass="timetable-day-date" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="2.0" styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                     <children>
+                        <Label styleClass="timetable-day-name" text="%timetable.day.wed" />
+                        <Label fx:id="wednesdayDateLabel" styleClass="timetable-day-date" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="2.0" styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="0">
+                     <children>
+                        <Label styleClass="timetable-day-name" text="%timetable.day.thu" />
+                        <Label fx:id="thursdayDateLabel" styleClass="timetable-day-date" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="2.0" GridPane.columnIndex="5" GridPane.rowIndex="0">
+                     <children>
+                        <Label styleClass="timetable-day-name" text="%timetable.day.fri" />
+                        <Label fx:id="fridayDateLabel" styleClass="timetable-day-date" />
+                     </children>
+                     <styleClass>
+                        <String fx:value="timetable-cell" />
+                        <String fx:value="timetable-cell--right" />
+                     </styleClass>
+                  </VBox>
+
+                  <!-- everything below: keep as-is (grid panes and time labels are not language-dependent) -->
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="2" />
+                  <Pane GridPane.columnIndex="5" GridPane.rowIndex="2">
+                     <styleClass>
+                        <String fx:value="timetable-cell" />
+                        <String fx:value="timetable-cell--right" />
+                     </styleClass>
+                  </Pane>
+
+                  <VBox fx:id="timePane" styleClass="timetable-cell" GridPane.rowIndex="2">
+                     <children><Label styleClass="timetable-time-label" text="07:00" /></children>
+                     <GridPane.margin><Insets /></GridPane.margin>
+                  </VBox>
+
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="3"><children><Label styleClass="timetable-time-label" text="08:30" /></children></VBox>
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="4"><children><Label styleClass="timetable-time-label" text="10:00" /></children></VBox>
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="5"><children><Label styleClass="timetable-time-label" text="11:30" /></children></VBox>
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="6"><children><Label styleClass="timetable-time-label" text="13:00" /></children></VBox>
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="7"><children><Label styleClass="timetable-time-label" text="14:30" /></children></VBox>
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="8"><children><Label styleClass="timetable-time-label" text="16:00" /></children></VBox>
+                  <VBox styleClass="timetable-cell" GridPane.rowIndex="9"><children><Label styleClass="timetable-time-label" text="17:30" /></children></VBox>
+                  <VBox GridPane.rowIndex="10">
+                     <children><Label styleClass="timetable-time-label" text="19:00" /></children>
+                     <styleClass>
+                        <String fx:value="timetable-cell" />
+                        <String fx:value="timetable-cell--bottom" />
+                     </styleClass>
+                  </VBox>
+
+                  <!-- rest of panes unchanged -->
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="3" />
+                  <Pane GridPane.columnIndex="5" GridPane.rowIndex="3">
+                     <styleClass><String fx:value="timetable-cell" /><String fx:value="timetable-cell--right" /></styleClass>
+                  </Pane>
+
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="4" />
+                  <Pane GridPane.columnIndex="5" GridPane.rowIndex="4">
+                     <styleClass><String fx:value="timetable-cell" /><String fx:value="timetable-cell--right" /></styleClass>
+                  </Pane>
+
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="5" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="5" />
+                  <Pane GridPane.columnIndex="5" GridPane.rowIndex="5">
+                     <styleClass><String fx:value="timetable-cell" /><String fx:value="timetable-cell--right" /></styleClass>
+                  </Pane>
+
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="6" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="6" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="6" />
+                  <Pane GridPane.columnIndex="5" GridPane.rowIndex="6">
+                     <styleClass><String fx:value="timetable-cell" /><String fx:value="timetable-cell--right" /></styleClass>
+                  </Pane>
+
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="7" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="7" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="7" />
+                  <Pane GridPane.columnIndex="5" GridPane.rowIndex="7">
+                     <styleClass><String fx:value="timetable-cell" /><String fx:value="timetable-cell--right" /></styleClass>
+                  </Pane>
+
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="8" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="8" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="8" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="5" GridPane.rowIndex="8" />
+
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="2" GridPane.rowIndex="9" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="3" GridPane.rowIndex="9" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="4" GridPane.rowIndex="9" />
+                  <Pane styleClass="timetable-cell" GridPane.columnIndex="5" GridPane.rowIndex="9" />
+
+                  <Pane styleClass="timetable-cell" />
+
+                  <Pane fx:id="mondayPane" style="-fx-background-color: transparent;" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.rowSpan="10" />
+                  <Pane fx:id="tuesdayPane" style="-fx-background-color: transparent;" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.rowSpan="10" />
+                  <Pane fx:id="wednesdayPane" style="-fx-background-color: transparent;" GridPane.columnIndex="3" GridPane.rowIndex="1" GridPane.rowSpan="10" />
+                  <Pane fx:id="thursdayPane" style="-fx-background-color: transparent;" GridPane.columnIndex="4" GridPane.rowIndex="1" GridPane.rowSpan="10" />
+                  <Pane fx:id="fridayPane" style="-fx-background-color: transparent;" GridPane.columnIndex="5" GridPane.rowIndex="1" GridPane.rowSpan="10" />
+               </children>
+
+               <columnConstraints>
+                  <ColumnConstraints percentWidth="5.0" />
+                  <ColumnConstraints hgrow="ALWAYS" percentWidth="19.0" />
+                  <ColumnConstraints hgrow="ALWAYS" percentWidth="19.0" />
+                  <ColumnConstraints hgrow="ALWAYS" percentWidth="19.0" />
+                  <ColumnConstraints hgrow="ALWAYS" percentWidth="19.0" />
+                  <ColumnConstraints hgrow="ALWAYS" percentWidth="19.0" />
+               </columnConstraints>
+
+               <rowConstraints>
+                  <RowConstraints percentHeight="5.05" />
+                  <RowConstraints percentHeight="0.0" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+                  <RowConstraints percentHeight="10.55" vgrow="ALWAYS" />
+               </rowConstraints>
+            </GridPane>
+         </children>
+      </VBox>
+   </children>
+</VBox>
