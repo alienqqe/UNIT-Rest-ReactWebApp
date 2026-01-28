@@ -1,0 +1,33 @@
+admin:
+users: create, update, delete
+    -instructor: courses button
+        -courses: enroll course, unenroll course
+    -students: year registrations button
+        -year registrations: create, delete, courses button
+            -courses: enroll courses, unenroll courses, set grade
+majors: create, update, delete
+courses: create, update, delete, instructors button, classes button, special events button
+    -instructors: enroll instructor, unenroll instructor
+    -classes: create, update, delete, membership button, class events button
+        -membership: enroll instructors/students, unenroll instructors/students
+        -class events: create, update, delete, attendance button
+            -attendance: attend student, unattend student
+    -special events: create, update, delete, attendance button, registrations button
+        -attendance: attend student, unattend student
+        -registrations: enroll instructor/student, unenroll instructor/student
+rooms: create, update, delete
+
+instructor:
+courses: classes button, special events button, grade button
+    -classes: create, update, delete, class events button
+        -class events: create, update, delete, attendance button
+            -attendance: attend student, unattend student
+    -special events: create, update, delete, attendance button, registrations button
+        -attendance: attend student, unattend student
+        -registrations: enroll myself, unenroll myself (if another is present)
+    -grade: set grade
+
+
+invalidate caches/don't cache tabs
+services, tests...
+...faculty, full name, language, dark theme, emails lib, queue, collisions

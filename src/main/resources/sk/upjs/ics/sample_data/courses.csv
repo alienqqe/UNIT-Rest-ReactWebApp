@@ -1,0 +1,6 @@
+id,name,code,credits,semester,completion,class_hours,class_absences
+1,Programovanie,PAZ1c,5,WINTER,COMPLETION,LECTURE:2;PRACTICE:3,
+2,Databázové systémy,DBS1a,5,WINTER,COMPLETION,LECTURE:2;PRACTICE:2,
+3,Operačné systémy,OSY,4,WINTER,EXAM,LECTURE:2;PRACTICE:1,PRACTICE:2
+4,Diskrétna matematika pre informatikov,DSM3a,4,WINTER,COMPLETION,LECTURE:2;PRACTICE:1,LECTURE:3;PRACTICE:3
+5,Úvod do neurónových sietí,UNS1,5,WINTER,COMPLETION,LECTURE:2;PRACTICE:2,

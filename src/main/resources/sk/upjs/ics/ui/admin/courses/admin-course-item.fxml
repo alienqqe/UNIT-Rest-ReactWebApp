@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefWidth="700.0" spacing="8.0" styleClass="course-card" stylesheets="@../../main.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.ui.admin.courses.AdminCourseItemController">
+   <children>
+      <HBox alignment="CENTER_LEFT" styleClass="course-header">
+         <children>
+            <VBox spacing="2.0" styleClass="course-header-main" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="nameLabel" styleClass="card-title" text="Database Systems" />
+                  <Label fx:id="statisticsLabel" styleClass="card-subtitle" text="INF320 • 6 credits" />
+               </children>
+            </VBox>
+            <HBox alignment="CENTER" spacing="8.0">
+               <children>
+                  <Label fx:id="semesterLabel" styleClass="chip" text="Winter" />
+                  <Label fx:id="completionLabel" styleClass="chip" text="Exam" />
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+      <HBox>
+         <children>
+            <HBox spacing="8.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Button mnemonicParsing="false" onAction="#onClassesButtonAction" text="Classes">
+                     <styleClass>
+                        <String fx:value="action-button" />
+                        <String fx:value="action-button--default" />
+                     </styleClass>
+                  </Button>
+                  <Button mnemonicParsing="false" onAction="#onInstructorsButtonAction" text="Instructors">
+                     <styleClass>
+                        <String fx:value="action-button" />
+                        <String fx:value="action-button--default" />
+                     </styleClass>
+                  </Button>
+                  <Button mnemonicParsing="false" onAction="#onSpecialEventsButtonAction" text="Special events">
+                     <styleClass>
+                        <String fx:value="action-button" />
+                        <String fx:value="action-button--default" />
+                     </styleClass>
+                  </Button>
+               </children>
+            </HBox>
+            <HBox spacing="8.0">
+               <children>
+                  <Button mnemonicParsing="false" onAction="#onEditButtonAction" text="Edit">
+                     <styleClass>
+                        <String fx:value="action-button" />
+                        <String fx:value="action-button--default" />
+                     </styleClass>
+                  </Button>
+                  <Button mnemonicParsing="false" onAction="#onDeleteButtonAction" text="Delete">
+                     <styleClass>
+                        <String fx:value="action-button" />
+                        <String fx:value="action-button--default" />
+                     </styleClass>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+   </children>
+</VBox>

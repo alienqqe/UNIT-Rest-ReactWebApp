@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox alignment="CENTER" prefWidth="700.0" spacing="10.0"
+      styleClass="outer-card" stylesheets="@../main.css"
+      xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.ics.ui.dashboard.DashboardClassItemController">
+
+   <children>
+      <!-- dynamic -->
+      <Label fx:id="timeLabel" styleClass="class-time"/>
+
+      <Region HBox.hgrow="ALWAYS" />
+
+      <VBox alignment="CENTER">
+         <children>
+            <!-- dynamic -->
+            <Label fx:id="nameLabel" styleClass="class-course-title"/>
+
+            <HBox spacing="5.0">
+               <children>
+                  <!-- dynamic -->
+                  <Label fx:id="codeLabel" styleClass="class-course-code"/>
+                  <!-- static dot -->
+                  <Label styleClass="class-course-code" text="•" />
+                  <!-- dynamic -->
+                  <Label fx:id="typeLabel" styleClass="class-course-code"/>
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+
+      <Region HBox.hgrow="ALWAYS" />
+
+      <VBox alignment="BASELINE_CENTER">
+         <children>
+            <!-- dynamic -->
+            <Label fx:id="roomLabel" styleClass="class-room-label"/>
+         </children>
+      </VBox>
+
+      <Region HBox.hgrow="ALWAYS" />
+
+      <VBox alignment="BASELINE_LEFT">
+         <children>
+            <!-- dynamic -->
+            <Label fx:id="instructorNameLabel" styleClass="class-room-label"/>
+            <!-- static label via i18n -->
+            <Label styleClass="class-instructor-label" text="%dashboard.class.instructor"/>
+         </children>
+      </VBox>
+
+      <Region HBox.hgrow="ALWAYS" />
+
+      <VBox alignment="CENTER_RIGHT" spacing="1.0">
+         <children>
+            <!-- dynamic (use MessageFormat in controller, e.g. {0}/{1}) -->
+            <Label fx:id="absencesLabel" styleClass="chip"/>
+            <!-- dynamic (safe/risk/etc set in controller) -->
+            <Label fx:id="rangeWarningLabel" styleClass="class-instructor-label"/>
+         </children>
+      </VBox>
+   </children>
+</HBox>

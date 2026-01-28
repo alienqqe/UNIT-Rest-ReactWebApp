@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefWidth="700.0" spacing="8.0" styleClass="course-card" stylesheets="@../main.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.ui.courses.CourseItemController">
+   <children>
+      <HBox alignment="CENTER_LEFT" styleClass="course-header">
+         <children>
+            <VBox spacing="2.0" styleClass="course-header-main" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="nameLabel" styleClass="card-title" text="Database Systems" />
+                  <Label fx:id="statisticsLabel" styleClass="card-subtitle" text="INF320 • 6 credits" />
+               </children>
+            </VBox>
+            <HBox alignment="CENTER" spacing="8.0">
+               <children>
+                  <Label fx:id="requirementLabel" styleClass="chip" text="Compulsory" />
+                  <Label fx:id="semesterLabel" styleClass="chip" text="Winter" />
+                  <Label fx:id="completionLabel" styleClass="chip" text="Exam" />
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+      <HBox alignment="CENTER_LEFT" spacing="4.0" styleClass="course-classes-header">
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="viewTypeLabel" styleClass="event-title" text="Status:" />
+                  <Label fx:id="hoursLabel" styleClass="card-subtitle" text="Ongoing - you’re currently enrolled">
+                     <HBox.margin>
+                        <Insets bottom="1.0" />
+                     </HBox.margin>
+                  </Label>
+               </children>
+            </HBox>
+            <HBox fx:id="gradeContainer" alignment="CENTER" managed="false" spacing="8.0" visible="false">
+               <children>
+                  <Label fx:id="gradeDescriptionLabel" styleClass="card-subtitle" text="Insufficient" />
+                  <Label fx:id="gradeLabel" text="A">
+                     <styleClass>
+                        <String fx:value="chip" />
+                        <String fx:value="purple-chip" />
+                     </styleClass>
+                  </Label>
+               </children>
+            </HBox>
+            <Button fx:id="registrationButton" managed="false" mnemonicParsing="false" onAction="#onRegistrationButtonAction" text="Sign up" visible="false">
+               <styleClass>
+                  <String fx:value="action-button" />
+                  <String fx:value="action-button--registered" />
+               </styleClass>
+            </Button>
+         </children>
+      </HBox>
+      <VBox fx:id="classesContainer" managed="false" spacing="3.0" visible="false" />
+   </children>
+</VBox>
