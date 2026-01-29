@@ -22,6 +22,7 @@ import sk.upjs.ics.ui.FeedbackActions;
 
 import java.io.IOException;
 import java.time.DayOfWeek;
+import java.util.ResourceBundle;
 
 public class ClassManagementController {
 
@@ -82,10 +83,13 @@ public class ClassManagementController {
     @FXML
     private DatePicker validToDatePicker;
 
+    @FXML
+    private ResourceBundle resources;
+
     @Setter
     private AdminClassCrudActions crud;
 
-    private final ClassModel model = new ClassModel(getFeedbackActions());
+    private ClassModel model;
 
     @FXML
     void onCancelButtonAction(ActionEvent event) {
@@ -152,11 +156,62 @@ public class ClassManagementController {
 
     @FXML
     void initialize() {
+        model = new ClassModel(getFeedbackActions(), resources);
         classTypeComboBox.getItems().addAll(ClassType.values());
         classTypeComboBox.valueProperty().bindBidirectional(model.getTypeProperty());
+        classTypeComboBox.setConverter(new javafx.util.StringConverter<ClassType>() {
+            @Override
+            public String toString(ClassType type) {
+                return type == null ? "" : resources.getString("courses.classType." + type.name());
+            }
+
+            @Override
+            public ClassType fromString(String string) {
+                return null;
+            }
+        });
+        classTypeComboBox.setCellFactory(listView -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(ClassType item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.classType." + item.name()));
+            }
+        });
+        classTypeComboBox.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(ClassType item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.classType." + item.name()));
+            }
+        });
 
         dayOfWeekComboBox.getItems().addAll(DayOfWeek.values());
         dayOfWeekComboBox.valueProperty().bindBidirectional(model.getDayOfWeekProperty());
+        dayOfWeekComboBox.setConverter(new javafx.util.StringConverter<DayOfWeek>() {
+            @Override
+            public String toString(DayOfWeek day) {
+                return day == null ? "" : resources.getString("admin.classes.day." + day.name());
+            }
+
+            @Override
+            public DayOfWeek fromString(String string) {
+                return null;
+            }
+        });
+        dayOfWeekComboBox.setCellFactory(listView -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(DayOfWeek item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("admin.classes.day." + item.name()));
+            }
+        });
+        dayOfWeekComboBox.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(DayOfWeek item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("admin.classes.day." + item.name()));
+            }
+        });
 
         validFromDatePicker.valueProperty().bindBidirectional(model.getValidFromProperty());
         validToDatePicker.valueProperty().bindBidirectional(model.getValidToProperty());
@@ -170,9 +225,13 @@ public class ClassManagementController {
         model.setCourse(course);
         if (course != null) {
             courseTitleLabel.setText(course.name());
-            courseSubtitleLabel.setText(course.code() + " • credits: " + course.credits());
-            courseCompletionLabel.setText(course.completion().toString());
-            courseSemesterLabel.setText(course.semester().toString());
+            courseSubtitleLabel.setText(java.text.MessageFormat.format(
+                    resources.getString("admin.classes.course.subtitle"),
+                    course.code(),
+                    course.credits()
+            ));
+            courseCompletionLabel.setText(resources.getString("courses.completion." + course.completion().name()));
+            courseSemesterLabel.setText(resources.getString("courses.semester." + course.semester().name()));
         }
     }
 
@@ -180,17 +239,25 @@ public class ClassManagementController {
         if (room != null) {
             roomContainer.setVisible(true);
             roomTitleLabel.setText(room.code());
-            roomSubtitleLabel.setText(
-                    room.location() + ((room.capacity() == null) ? "" : " • capacity: " + room.capacity())
-            );
+            String capacityText = room.capacity() == null
+                    ? ""
+                    : java.text.MessageFormat.format(
+                            resources.getString("admin.classes.room.capacity"),
+                            room.capacity()
+                    );
+            roomSubtitleLabel.setText(java.text.MessageFormat.format(
+                    resources.getString("admin.classes.room.subtitle"),
+                    room.location(),
+                    capacityText
+            ));
             roomRemoveButton.setVisible(true);
             roomRemoveButton.setManaged(true);
         }
     }
 
     public void setEditMode(Class cls) {
-        titleLabel.setText("Edit class");
-        managementButton.setText("Update");
+        titleLabel.setText(resources.getString("admin.classes.management.title.edit"));
+        managementButton.setText(resources.getString("admin.classes.management.button.update"));
         model.setEditMode(cls);
         setRoom(cls.room());
     }

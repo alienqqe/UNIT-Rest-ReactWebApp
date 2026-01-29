@@ -9,6 +9,10 @@ import sk.upjs.ics.users.Gender;
 import sk.upjs.ics.users.Role;
 import sk.upjs.ics.users.User;
 
+import java.util.ResourceBundle;
+
+import java.util.List;
+
 public class UserManagementController {
     @FXML
     public Label titleLabel;
@@ -23,13 +27,13 @@ public class UserManagementController {
     public TextField emailField;
 
     @FXML
-    public ComboBox genderComboBox;
+    public ComboBox<Gender> genderComboBox;
 
     @FXML
     public DatePicker birthdatePicker;
 
     @FXML
-    public ComboBox roleComboBox;
+    public ComboBox<Role> roleComboBox;
 
     @FXML
     public CheckBox activeCheckBox;
@@ -40,15 +44,69 @@ public class UserManagementController {
     @FXML
     public Button managementButton;
 
-    private final UserModel model = new UserModel(getFeedbackActions());
+    @FXML
+    private ResourceBundle resources;
+
+    private UserModel model;
 
     @Setter
     private AdminUserCrudActions actions;
 
     @FXML
     void initialize() {
+        model = new UserModel(getFeedbackActions(), resources);
         genderComboBox.getItems().addAll(Gender.values());
-        roleComboBox.getItems().addAll(Role.values());
+        roleComboBox.getItems().addAll(List.of(Role.STUDENT, Role.INSTRUCTOR));
+        genderComboBox.setConverter(new javafx.util.StringConverter<Gender>() {
+            @Override
+            public String toString(Gender gender) {
+                return gender == null ? "" : resources.getString("gender." + gender.name());
+            }
+
+            @Override
+            public Gender fromString(String string) {
+                return null;
+            }
+        });
+        genderComboBox.setCellFactory(listView -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Gender item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("gender." + item.name()));
+            }
+        });
+        genderComboBox.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Gender item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("gender." + item.name()));
+            }
+        });
+        roleComboBox.setConverter(new javafx.util.StringConverter<Role>() {
+            @Override
+            public String toString(Role role) {
+                return role == null ? "" : resources.getString("role." + role.name());
+            }
+
+            @Override
+            public Role fromString(String string) {
+                return null;
+            }
+        });
+        roleComboBox.setCellFactory(listView -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Role item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("role." + item.name()));
+            }
+        });
+        roleComboBox.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Role item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("role." + item.name()));
+            }
+        });
 
         nameField.textProperty().bindBidirectional(model.getNameProperty());
         surnameField.textProperty().bindBidirectional(model.getSurnameProperty());
@@ -82,8 +140,8 @@ public class UserManagementController {
     }
 
     public void setEditMode(User user) {
-        titleLabel.setText("Edit user");
-        managementButton.setText("Update");
+        titleLabel.setText(resources.getString("admin.users.management.title.edit"));
+        managementButton.setText(resources.getString("admin.users.management.button.update"));
         model.setEditMode(user);
     }
 

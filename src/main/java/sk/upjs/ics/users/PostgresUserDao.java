@@ -31,8 +31,8 @@ public class PostgresUserDao implements UserDao {
         }
 
         GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
-        String query = "INSERT INTO users (name, surname, email, gender, birthdate, active, role) " +
-                "VALUES (?, ?, ?, ?::gender_type, ?, ?, ?::role_type)";
+        String query = "INSERT INTO users (name, surname, email, password_hash, gender, birthdate, active, role) " +
+                "VALUES (?, ?, ?, ?, ?::gender_type, ?, ?, ?::role_type)";
         jdbcOperations.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(query, new String[]{"id"});
             ps.setString(1, user.name());
@@ -65,6 +65,16 @@ public class PostgresUserDao implements UserDao {
         List<User> users = jdbcOperations.query(query, resultSetExtractor, id);
         if (users == null || users.isEmpty()) {
             throw new NotFoundException("User with id " + id + " not found");
+        }
+        return users.getFirst();
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        String query = selectUsersQuery + " WHERE email = ?";
+        List<User> users = jdbcOperations.query(query, resultSetExtractor, email);
+        if (users == null || users.isEmpty()) {
+            return null;
         }
         return users.getFirst();
     }
@@ -218,48 +228,4 @@ public class PostgresUserDao implements UserDao {
         jdbcOperations.update(query, id);
     }
 
-    @Override
-    public int fromResources() {
-        MemoryUserDao memoryUserDao = new MemoryUserDao(new ArrayList<>());
-
-        int loaded = memoryUserDao.fromResources();
-        List<User> users = memoryUserDao.findAll();
-
-        Set<Long> existingIds = findAll().stream()
-                .map(User::id)
-                .collect(Collectors.toSet());
-
-        long maxId = existingIds.stream()
-                .max(Comparator.naturalOrder())
-                .orElse(0L);
-
-        String query = "INSERT INTO users (id, name, surname, email, gender, birthdate, active, role) " +
-                "VALUES (?, ?, ?, ?, ?::gender_type, ?, ?, ?::role_type)";
-
-        for (User user : users) {
-            if (existingIds.contains(user.id())) {
-                loaded--;
-                continue;
-            }
-
-            maxId = Math.max(user.id(), maxId);
-
-            jdbcOperations.update(
-                    query,
-                    user.id(),
-                    user.name(),
-                    user.surname(),
-                    user.email(),
-                    user.gender().name(),
-                    Date.valueOf(user.birthdate()),
-                    user.active(),
-                    user.role().name()
-            );
-        }
-
-        String updateIdSeqQuery = "SELECT setval('users_id_seq', ?)";
-        jdbcOperations.queryForObject(updateIdSeqQuery, Long.class, maxId);
-
-        return loaded;
-    }
 }

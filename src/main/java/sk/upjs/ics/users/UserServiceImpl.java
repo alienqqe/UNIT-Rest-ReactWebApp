@@ -1,13 +1,18 @@
 package sk.upjs.ics.users;
 
+import jakarta.mail.MessagingException;
 import sk.upjs.ics.Factory;
-import sk.upjs.ics.rooms.Room;
+import sk.upjs.ics.mail.MailService;
+import sk.upjs.ics.mail.MailUtil;
+import sk.upjs.ics.security.AuthService;
 
 import java.time.LocalDate;
 import java.util.*;
 
 public class UserServiceImpl implements UserService {
     UserDao userDao = Factory.INSTANCE.getUserDao();
+    AuthService authService = Factory.INSTANCE.getAuthService();
+    MailService mailService = Factory.INSTANCE.getMailService();
 
     private void validate(User user) {
         if (user.name() == null || user.name().isEmpty()) {
@@ -29,19 +34,28 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("User email is null or empty");
         }
         if (user.email().length() > 100) {
-            throw new IllegalArgumentException("User email is longer than 32 characters");
+            throw new IllegalArgumentException("User email is longer than 100 characters");
         }
+        if (!MailUtil.isValid(user.email())) {
+            throw new IllegalArgumentException("User email is not valid");
+        }
+
         if (user.gender() == null) {
             throw new IllegalArgumentException("User gender is null");
+        }
+
+        if (user.birthdate() == null) {
+            throw new IllegalArgumentException("User birthdate is null");
         }
         if (user.birthdate().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("User birthdate is greater than now");
         }
-//        if (user.active() == null) {
-//            throw new IllegalArgumentException("User active is null");
-//        }
+
         if (user.role() == null) {
             throw new IllegalArgumentException("User role is null");
+        }
+        if (user.role().equals(Role.ADMIN)) {
+            throw new IllegalArgumentException("Can't create admin user");
         }
     }
 
@@ -80,4 +94,52 @@ public class UserServiceImpl implements UserService {
 
         return userDao.findUsersByEventIdInAndRole(eventIds.toArray(Long[]::new), Role.INSTRUCTOR);
     }
+
+    @Override
+    public List<User> listAllUsers() {
+        return userDao.findAll();
+    }
+
+    @Override
+    public List<User> listAllUsersOrderByFirstNameAsc() {
+        return listAllUsers().stream()
+                .sorted(Comparator.comparing(User::name))
+                .toList();
+    }
+
+    @Override
+    public User createUser(User user) {
+        if (user.id() != null) {
+            throw new IllegalArgumentException("User id must be null");
+        }
+        validate(user);
+        if (userDao.findByEmail(user.email()) != null) {
+            throw new IllegalArgumentException("User with this email already exists");
+        }
+
+        user = userDao.create(user);
+        String password = authService.generatePasswordForUser(user.id());
+        try {
+            mailService.sendNewUserEmail(user.email(), password);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
+        }
+
+        return user;
+    }
+
+    @Override
+    public User updateUser(User user) {
+        if (user.id() == null) {
+            throw new IllegalArgumentException("User id is null");
+        }
+        validate(user);
+        return userDao.update(user);
+    }
+
+    @Override
+    public void deleteUser(long userId) {
+        userDao.delete(userId);
+    }
+
 }

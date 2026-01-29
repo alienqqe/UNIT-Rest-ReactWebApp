@@ -37,30 +37,22 @@ public class SettingsController {
     @FXML
     void onSkButtonAction(ActionEvent event) {
         I18N.setLocale(Locale.of("sk"));
-        enButton.getStyleClass().remove("courses-tab--active");
-        skButton.getStyleClass().add("courses-tab--active");
         controller.refreshTexts();
     }
 
     @FXML
     void onEnButtonAction(ActionEvent event) {
         I18N.setLocale(Locale.ENGLISH);
-        skButton.getStyleClass().remove("courses-tab--active");
-        enButton.getStyleClass().add("courses-tab--active");
         controller.refreshTexts();
     }
 
     @FXML
     void onLightButtonAction(ActionEvent event) {
-        darkButton.getStyleClass().remove("courses-tab--active");
-        lightButton.getStyleClass().add("courses-tab--active");
         controller.setLightTheme();
     }
 
     @FXML
     void onDarkButtonAction(ActionEvent event) {
-        lightButton.getStyleClass().remove("courses-tab--active");
-        darkButton.getStyleClass().add("courses-tab--active");
         controller.setDarkTheme();
     }
 }

@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -19,11 +20,15 @@ import sk.upjs.ics.classes.ClassService;
 import sk.upjs.ics.classes.ClassType;
 import sk.upjs.ics.courses.Course;
 import sk.upjs.ics.ui.MainNavActions;
+import sk.upjs.ics.ui.ThemeManager;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.ResourceBundle;
+import javafx.util.StringConverter;
 
 public class AdminClassController {
 
@@ -44,6 +49,9 @@ public class AdminClassController {
 
     @FXML
     private ComboBox<ClassType> typeComboBox;
+
+    @FXML
+    private ResourceBundle resources;
 
     private final ClassService classService = Factory.INSTANCE.getClassService();
 
@@ -68,10 +76,60 @@ public class AdminClassController {
 
         activeCheckBox.selectedProperty().addListener((obs, o, n) -> loadClasses());
 
+        typeComboBox.setConverter(new StringConverter<ClassType>() {
+            @Override
+            public String toString(ClassType type) {
+                return type == null ? "" : resources.getString("courses.classType." + type.name());
+            }
+
+            @Override
+            public ClassType fromString(String string) {
+                return null;
+            }
+        });
+        typeComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(ClassType item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.classType." + item.name()));
+            }
+        });
+        typeComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(ClassType item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.classType." + item.name()));
+            }
+        });
         typeComboBox.getItems().add(null);
         typeComboBox.getItems().addAll(ClassType.values());
         typeComboBox.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> loadClasses());
 
+        dayOfWeekComboBox.setConverter(new StringConverter<DayOfWeek>() {
+            @Override
+            public String toString(DayOfWeek day) {
+                return day == null ? "" : resources.getString("admin.classes.day." + day.name());
+            }
+
+            @Override
+            public DayOfWeek fromString(String string) {
+                return null;
+            }
+        });
+        dayOfWeekComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(DayOfWeek item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("admin.classes.day." + item.name()));
+            }
+        });
+        dayOfWeekComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(DayOfWeek item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("admin.classes.day." + item.name()));
+            }
+        });
         dayOfWeekComboBox.getItems().add(null);
         dayOfWeekComboBox.getItems().addAll(DayOfWeek.values());
         dayOfWeekComboBox.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> loadClasses());
@@ -119,11 +177,11 @@ public class AdminClassController {
                     .toList();
         }
 
-        showingClassesLabel.setText("Showing classes: " + classes.size());
+        showingClassesLabel.setText(MessageFormat.format(resources.getString("admin.classes.showing"), classes.size()));
 
         classContainer.getChildren().clear();
         for (Class cls : classes) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("./admin-class-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("./admin-class-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -140,16 +198,17 @@ public class AdminClassController {
     }
 
     private void showManagement(Class cls) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("./class-management.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("./class-management.fxml"), resources);
         Parent root;
         try {
             root = loader.load();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        ThemeManager.registerRoot(root);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Create class");
+        dialog.setTitle(resources.getString("admin.classes.management.dialog.create"));
         dialog.setScene(new Scene(root));
 
         dialog.initModality(Modality.APPLICATION_MODAL);
@@ -159,7 +218,7 @@ public class AdminClassController {
         controller.setCrud(myCrud);
         controller.setCourse(course);
         if (cls != null) {
-            dialog.setTitle("Edit course");
+            dialog.setTitle(resources.getString("admin.classes.management.dialog.edit"));
             controller.setEditMode(cls);
         }
 

@@ -11,6 +11,8 @@ public interface UserDao {
 
     User findById(long id);
 
+    User findByEmail(String email);
+
     Map<Long, List<User>> findInstructorsByClassIdIn(Long[] classIds);
 
     Map<Long, List<User>> findInstructorsByCourseIdIn(Long[] courseIds);
@@ -20,6 +22,4 @@ public interface UserDao {
     User update(User user);
 
     void delete(long id);
-
-    int fromResources();
 }

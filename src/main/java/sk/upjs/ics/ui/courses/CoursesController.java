@@ -7,7 +7,9 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import sk.upjs.ics.Factory;
 import sk.upjs.ics.classes.ClassService;
 import sk.upjs.ics.courseenrollments.CourseWithGrade;
@@ -21,9 +23,11 @@ import sk.upjs.ics.yearenrollments.YearEnrollment;
 import sk.upjs.ics.yearenrollments.YearEnrollmentService;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 
 public class CoursesController implements Refreshable {
@@ -58,6 +62,9 @@ public class CoursesController implements Refreshable {
     @FXML
     private ComboBox<Semester> semesterComboBox;
 
+    @FXML
+    private ResourceBundle resources;
+
     private Button activeButton;
 
     private final CoursesService coursesService = Factory.INSTANCE.getCoursesService();
@@ -72,16 +79,16 @@ public class CoursesController implements Refreshable {
 
     @FXML
     void onMyCoursesButtonAction(ActionEvent event) {
-        coursesTitle.setText("My courses");
-        coursesSubtitle.setText("Academic year & enrolled classes");
+        coursesTitle.setText(resources.getString("courses.title.my"));
+        coursesSubtitle.setText(resources.getString("courses.subtitle.my"));
         setActiveButton(myCoursesButton);
         refresh();
     }
 
     @FXML
     void onAvailableCoursesButtonAction(ActionEvent event) {
-        coursesTitle.setText("Available courses");
-        coursesSubtitle.setText("Register to courses for academic year");
+        coursesTitle.setText(resources.getString("courses.title.available"));
+        coursesSubtitle.setText(resources.getString("courses.subtitle.available"));
         setActiveButton(availableCoursesButton);
         refresh();
     }
@@ -100,10 +107,60 @@ public class CoursesController implements Refreshable {
         requirementComboBox.valueProperty().bindBidirectional(model.requirementProperty());
         semesterComboBox.valueProperty().bindBidirectional(model.semesterProperty());
 
+        requirementComboBox.setConverter(new StringConverter<Requirement>() {
+            @Override
+            public String toString(Requirement requirement) {
+                return requirement == null ? "" : resources.getString("courses.requirement." + requirement.name());
+            }
+
+            @Override
+            public Requirement fromString(String string) {
+                return null;
+            }
+        });
+        requirementComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(Requirement item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.requirement." + item.name()));
+            }
+        });
+        requirementComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Requirement item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.requirement." + item.name()));
+            }
+        });
         requirementComboBox.getItems().add(null);
         requirementComboBox.getItems().addAll(Requirement.values());
         model.requirementProperty().addListener((obs, o, n) -> loadCourses());
 
+        semesterComboBox.setConverter(new StringConverter<Semester>() {
+            @Override
+            public String toString(Semester semester) {
+                return semester == null ? "" : resources.getString("courses.semester." + semester.name());
+            }
+
+            @Override
+            public Semester fromString(String string) {
+                return null;
+            }
+        });
+        semesterComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(Semester item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.semester." + item.name()));
+            }
+        });
+        semesterComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Semester item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.semester." + item.name()));
+            }
+        });
         semesterComboBox.getItems().add(null);
         semesterComboBox.getItems().addAll(Semester.values());
         model.semesterProperty().addListener((obs, o, n) -> loadCourses());
@@ -145,6 +202,9 @@ public class CoursesController implements Refreshable {
     public void refreshMyCourses() {
         long currentUserId = Auth.INSTANCE.getPrincipal().getId();
         List<YearEnrollment> yearEnrollments = coursesService.listYearEnrollmentsForStudent(currentUserId);
+        if (yearEnrollments == null || yearEnrollments.isEmpty()) {
+            return;
+        }
 
         YearEnrollment selectedYear = model.getYearEnrollment();
         if (selectedYear == null) {
@@ -192,8 +252,8 @@ public class CoursesController implements Refreshable {
                 .mapToInt(Course::credits)
                 .sum();
 
-        enrolledCoursesLabel.setText("Enrolled courses: " + enrolledCoursesCount);
-        creditsLabel.setText("Credits: " + completedCredits + " / " + totalCredits);
+        enrolledCoursesLabel.setText(MessageFormat.format(resources.getString("courses.summary.enrolled"), enrolledCoursesCount));
+        creditsLabel.setText(MessageFormat.format(resources.getString("courses.summary.credits"), completedCredits, totalCredits));
         creditsLabel.setVisible(true);
         creditsLabel.setManaged(true);
 
@@ -220,7 +280,7 @@ public class CoursesController implements Refreshable {
 
         coursesContainer.getChildren().clear();
         for (MyCourseItemData data : myCourses) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("./course-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("./course-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -265,7 +325,7 @@ public class CoursesController implements Refreshable {
         }
 
         int coursesCount = availableCourses.size();
-        enrolledCoursesLabel.setText("Showing courses: " + coursesCount);
+        enrolledCoursesLabel.setText(MessageFormat.format(resources.getString("courses.summary.showing"), coursesCount));
         creditsLabel.setVisible(false);
         creditsLabel.setManaged(false);
 
@@ -279,7 +339,7 @@ public class CoursesController implements Refreshable {
 
         coursesContainer.getChildren().clear();
         for (AvailableCourseItemData data : availableCourses) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("./course-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("./course-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();

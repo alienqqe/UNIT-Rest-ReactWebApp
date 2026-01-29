@@ -9,9 +9,11 @@ import javafx.scene.control.Label;
 import javafx.stage.Modality;
 import sk.upjs.ics.users.User;
 
+import java.text.MessageFormat;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.Locale;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 public class ClassRegistrationItemController {
@@ -31,6 +33,9 @@ public class ClassRegistrationItemController {
     @FXML
     private Label typeLabel;
 
+    @FXML
+    private ResourceBundle resources;
+
     private boolean enrolled;
     private Long classId;
     private MyCourseItemActions actions;
@@ -40,7 +45,7 @@ public class ClassRegistrationItemController {
         if (enrolled) {
             Alert confirm = new Alert(
                     Alert.AlertType.CONFIRMATION,
-                    "Do you want to unenroll from this class?",
+                    resources.getString("courses.class.unenroll.confirm"),
                     ButtonType.YES, ButtonType.CANCEL
             );
             confirm.initOwner(registrationButton.getScene().getWindow());
@@ -60,10 +65,15 @@ public class ClassRegistrationItemController {
         this.classId = data.cls().id();
         this.actions = actions;
 
+        Locale locale = resources.getLocale();
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm", locale);
         dateTimeLabel.setText(
-                data.cls().dayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " " +
-                        data.cls().startsAt().format(DateTimeFormatter.ofPattern("HH:mm")) + " - " +
-                        data.cls().endsAt().format(DateTimeFormatter.ofPattern("HH:mm"))
+                MessageFormat.format(resources.getString(
+                        "courses.class.datetime"),
+                        data.cls().dayOfWeek().getDisplayName(TextStyle.SHORT, locale),
+                        data.cls().startsAt().format(timeFormatter),
+                        data.cls().endsAt().format(timeFormatter)
+                )
         );
 
         // TODO instructors full name
@@ -74,25 +84,25 @@ public class ClassRegistrationItemController {
                 .collect(Collectors.joining(", "));
         instructorLabel.setText(instructors);
 
-        String capacity = data.cls().capacity() == null ? "∞" : data.cls().capacity().toString();
-        spotsLabel.setText(data.takenSpots() + " / " + capacity + " spots");
+        String capacity = data.cls().capacity() == null
+                ? resources.getString("courses.class.capacity.unlimited")
+                : data.cls().capacity().toString();
+        spotsLabel.setText(MessageFormat.format(resources.getString("courses.class.spots"), data.takenSpots(), capacity));
 
-        String style = null;
-        switch (data.cls().type()) {
-            case LECTURE -> style = "chip--blue";
-            case PRACTICE -> style = "chip--green";
-            case SEMINAR -> style = "chip--purple";
+        String style = data.cls().type().getChipStyleClass();
+        typeLabel.setText(resources.getString("courses.classType." + data.cls().type().name()));
+        if (style != null) {
+            typeLabel.getStyleClass().add(style);
         }
-        typeLabel.setText(data.cls().type().name());
-        typeLabel.getStyleClass().add(style);
 
         enrolled = data.enrolled();
         if (enrolled) {
-            registrationButton.setText("Enrolled");
+            registrationButton.setText(resources.getString("courses.button.enrolled"));
             registrationButton.getStyleClass().remove("action-button--default");
             registrationButton.getStyleClass().add("action-button--registered");
             return;
         }
+        registrationButton.setText(resources.getString("courses.button.signUp"));
         if (data.cls().capacity() != null && data.takenSpots() >= data.cls().capacity()) {
             registrationButton.setDisable(true);
         }

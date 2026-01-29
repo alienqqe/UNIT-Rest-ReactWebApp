@@ -256,10 +256,9 @@ public class PostgresEventDao implements EventDao {
         String query = selectEventsQuery +
                 "LEFT JOIN classes_memberships cm ON cm.class_id = cl.id " +
                 "LEFT JOIN event_registrations er ON er.special_event_id = e.id " +
-                "WHERE ? IN (cm.user_id, er.user_id) " +
-                "AND er.status = 'REGISTERED' " +
-                "AND date_trunc('week', e.date::timestamp) = date_trunc('week', ?::timestamp)";
-        return jdbcOperations.query(query, resultSetExtractor, userId, date);
+                "WHERE date_trunc('week', e.date::timestamp) = date_trunc('week', ?::timestamp) " +
+                "AND (cm.user_id = ? OR (er.user_id = ? AND er.status = 'REGISTERED'))";
+        return jdbcOperations.query(query, resultSetExtractor, date, userId, userId);
     }
 
     @Override

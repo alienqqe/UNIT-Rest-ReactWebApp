@@ -12,6 +12,10 @@ public record Major(
         String code,
         short yearsOfStudy
 ) {
+     public Major withId(Long newId) {
+        return new Major(newId, name, code, yearsOfStudy);
+    }
+    
     public static Major fromResultSet(ResultSet rs) throws SQLException {
         return fromResultSet(rs, "");
     }

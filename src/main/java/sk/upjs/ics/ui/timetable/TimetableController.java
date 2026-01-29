@@ -13,6 +13,7 @@ import javafx.scene.layout.VBox;
 import sk.upjs.ics.Factory;
 import sk.upjs.ics.calendar.CalendarUtil;
 import sk.upjs.ics.security.Auth;
+import sk.upjs.ics.ui.I18N;
 import sk.upjs.ics.ui.Refreshable;
 
 import java.io.IOException;
@@ -119,7 +120,6 @@ public class TimetableController implements Refreshable {
         timetableCache.clear();
     }
 
-    // TODO fix refreshing
     @Override
     public void refresh() {
         invalidateCache();
@@ -131,21 +131,19 @@ public class TimetableController implements Refreshable {
         }
 
         if (selectedMonday.equals(CalendarUtil.toMonday(LocalDate.now()))) {
-            weekTitleLabel.setText(resources.getString("timetable.week.title.current"));
+            weekTitleLabel.setText(I18N.get(("timetable.week.title.current")));
         } else {
-            weekTitleLabel.setText(resources.getString("timetable.week.title.selected"));
+            weekTitleLabel.setText(I18N.get(("timetable.week.title.selected")));
         }
         if (data.weekNumber() != null) {
             statisticsLabel.setText(java.text.MessageFormat.format(resources.getString("timetable.week.stats.week"), data.weekNumber()));
         } else {
-            statisticsLabel.setText(resources.getString("timetable.week.stats.nonSemester"));
+            statisticsLabel.setText(I18N.get(("timetable.week.stats.nonSemester")));
         }
         Label[] dateLabels = {mondayDateLabel, tuesdayDateLabel, wednesdayDateLabel, thursdayDateLabel, fridayDateLabel};
         for (int i = 0; i < 5; i++) {
             dateLabels[i].setText(selectedMonday.plusDays(i).format(DateTimeFormatter.ofPattern("dd MMM", resources.getLocale())));
         }
-
-        // collisions
 
         renderTimetable();
     }

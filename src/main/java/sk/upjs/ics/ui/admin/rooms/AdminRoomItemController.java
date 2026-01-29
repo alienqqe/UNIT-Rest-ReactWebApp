@@ -9,9 +9,9 @@ import javafx.scene.control.Label;
 import javafx.stage.Modality;
 import lombok.Setter;
 import sk.upjs.ics.rooms.Room;
-import sk.upjs.ics.ui.admin.majors.AdminMajorCrudActions;
-import sk.upjs.ics.ui.admin.majors.AdminMajorNavActions;
 
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
 
 public class AdminRoomItemController {
     @FXML
@@ -19,6 +19,9 @@ public class AdminRoomItemController {
 
     @FXML
     public Label detailsLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     private Room room;
 
@@ -33,7 +36,7 @@ public class AdminRoomItemController {
         this.room = room;
 
         codeLabel.setText(room.code());
-        detailsLabel.setText(room.location() + " Capacity " + room.capacity());
+        detailsLabel.setText(MessageFormat.format(resources.getString("admin.rooms.item.details"), room.location(), room.capacity()));
     }
 
     @FXML
@@ -47,7 +50,7 @@ public class AdminRoomItemController {
     public void onDeleteButtonAction(ActionEvent actionEvent) {
         Alert confirm = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Do you want to delete room: " + room.code() + " (" + room.location() + ")?",
+                MessageFormat.format(resources.getString("admin.rooms.delete.confirm"), room.code(), room.location()),
                 ButtonType.YES, ButtonType.CANCEL
         );
         confirm.initOwner(codeLabel.getScene().getWindow());

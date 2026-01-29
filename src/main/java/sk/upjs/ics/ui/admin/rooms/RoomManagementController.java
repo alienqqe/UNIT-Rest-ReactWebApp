@@ -9,6 +9,8 @@ import lombok.Setter;
 import sk.upjs.ics.rooms.Room;
 import sk.upjs.ics.ui.FeedbackActions;
 
+import java.util.ResourceBundle;
+
 public class RoomManagementController {
 
 @FXML
@@ -29,7 +31,10 @@ public class RoomManagementController {
     @FXML
     public Button managmenetButton;
 
-    private final RoomModel model = new RoomModel(getFeedbackActions());
+    @FXML
+    private ResourceBundle resources;
+
+    private RoomModel model;
 
     @Setter
     private AdminRoomCrudActions actions;
@@ -56,8 +61,8 @@ public class RoomManagementController {
     }
 
     public void setEditMode(Room room) {
-        titleLabel.setText("Edit room");
-        managmenetButton.setText("Update");
+        titleLabel.setText(resources.getString("admin.rooms.management.title.edit"));
+        managmenetButton.setText(resources.getString("admin.rooms.management.button.update"));
         model.setEditMode(room);
     }
 
@@ -74,6 +79,7 @@ public class RoomManagementController {
 
     @FXML
     void initialize() {
+        model = new RoomModel(getFeedbackActions(), resources);
         codeLabel.textProperty().bindBidirectional(model.getCodeProperty());
         locationLabel.textProperty().bindBidirectional(model.getLocationProperty());
         capacityLabel.textProperty().bindBidirectional(model.getCapacityProperty());

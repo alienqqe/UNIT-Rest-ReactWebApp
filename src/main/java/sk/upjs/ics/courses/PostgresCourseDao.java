@@ -118,32 +118,4 @@ public class PostgresCourseDao implements CourseDao {
         jdbcOperations.update(query, id);
     }
 
-    @Override
-    public int fromResources() {
-        MemoryCourseDao memoryCourseDao = new MemoryCourseDao(new ArrayList<>());
-
-        int loadedItems = memoryCourseDao.fromResources();
-
-        String query = "INSERT INTO courses (id, name, code, credits, semester, completion, lecture_hours, practice_hours, seminar_hours, lecture_absences, practice_absences, seminar_absences) " +
-                "VALUES (?, ?, ?, ?, ?::semester_type, ?::completion_type, ?, ?, ?, ?, ?, ?)";
-        for (Course course : memoryCourseDao.findAll()) {
-            jdbcOperations.update(
-                    query,
-                    course.id(),
-                    course.name(),
-                    course.code(),
-                    course.credits(),
-                    course.semester().name(),
-                    course.completion().name(),
-                    course.classHours().get(ClassType.LECTURE),
-                    course.classHours().get(ClassType.PRACTICE),
-                    course.classHours().get(ClassType.SEMINAR),
-                    course.classAbsences().get(ClassType.LECTURE),
-                    course.classAbsences().get(ClassType.PRACTICE),
-                    course.classAbsences().get(ClassType.SEMINAR)
-            );
-        }
-
-        return loadedItems;
-    }
 }

@@ -107,7 +107,7 @@ public class PostgresYearEnrollmentDao implements YearEnrollmentDao {
                 " WHERE ye.student_id = ? AND ye.academic_year = ?";
 
         List<YearEnrollment> result = jdbcOperations.query(query, resultSetExtractor, studentId, academicYear);
-        if (result == null) {
+        if (result == null || result.isEmpty()) {
             throw new NotFoundException("Year enrollment with student id " + studentId + " and academic year " + academicYear + " wasn't found");
         }
         return result.getFirst();

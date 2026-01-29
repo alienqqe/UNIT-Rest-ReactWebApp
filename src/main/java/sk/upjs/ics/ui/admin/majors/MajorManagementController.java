@@ -9,6 +9,7 @@ import lombok.Setter;
 import sk.upjs.ics.majors.Major;
 import sk.upjs.ics.ui.FeedbackActions;
 
+import java.util.ResourceBundle;
 
 public class MajorManagementController {
     @FXML
@@ -29,13 +30,17 @@ public class MajorManagementController {
     @FXML
     public Button managmenetButton;
 
-    private final MajorModel model = new MajorModel(getFeedbackActions());
+    @FXML
+    private ResourceBundle resources;
+
+    private MajorModel model;
 
     @Setter
     private AdminMajorCrudActions actions;
 
     @FXML
     void initialize() {
+        model = new MajorModel(getFeedbackActions(), resources);
         nameLabel.textProperty().bindBidirectional(model.getNameProperty());
         codeLabel.textProperty().bindBidirectional(model.getCodeProperty());
         yearOfStudyLabel.textProperty().bindBidirectional(model.getYearsOfStudyProperty());
@@ -63,8 +68,8 @@ public class MajorManagementController {
     }
 
     public void setEditMode(Major major) {
-        titleLabel.setText("Edit course");
-        managmenetButton.setText("Update");
+        titleLabel.setText(resources.getString("admin.majors.management.title.edit"));
+        managmenetButton.setText(resources.getString("admin.majors.management.button.update"));
         model.setEditMode(major);
     }
 

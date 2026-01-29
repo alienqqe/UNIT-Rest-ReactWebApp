@@ -17,6 +17,4 @@ public interface MainNavActions {
     void showCourses(User user);
 
     void showYearRegistration(User user);
-
-    void showHome();
 }

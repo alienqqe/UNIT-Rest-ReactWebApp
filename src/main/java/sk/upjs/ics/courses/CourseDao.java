@@ -19,5 +19,4 @@ public interface CourseDao {
 
     void delete(long id);
 
-    int fromResources();
 }

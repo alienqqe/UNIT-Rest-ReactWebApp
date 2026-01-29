@@ -6,8 +6,10 @@ import javafx.scene.control.*;
 import lombok.Setter;
 import sk.upjs.ics.Factory;
 import sk.upjs.ics.exceptions.AuthenticationException;
+import sk.upjs.ics.exceptions.NotFoundException;
+import sk.upjs.ics.security.Auth;
 import sk.upjs.ics.security.AuthService;
-import sk.upjs.ics.ui.MainNavActions;
+import sk.upjs.ics.security.Principal;
 
 public class AuthController {
     @FXML
@@ -19,18 +21,13 @@ public class AuthController {
     @FXML
     private PasswordField passwordField;
 
-    @FXML
-    void onSignInButtonAction(ActionEvent event) {
-
-    }
-
     private final AuthService authService = Factory.INSTANCE.getAuthService();
 
     @Setter
-    private MainNavActions nav;
+    private Runnable onLoginSuccess;
 
     @FXML
-    public void onSignInAction(ActionEvent event) {
+    void onSignInButtonAction(ActionEvent event) {
         String email = emailField.getText();
         String password = passwordField.getText();
 
@@ -39,11 +36,17 @@ public class AuthController {
             return;
         }
 
+        Principal principal;
         try {
-            authService.login(email, password);
-            nav.showHome();
-        } catch (AuthenticationException e) {
+            principal = authService.authenticateUser(email, password);
+        } catch (AuthenticationException | NotFoundException e) {
             setErrorMessage("Invalid email or password");
+            return;
+        }
+
+        Auth.INSTANCE.setPrincipal(principal);
+        if (onLoginSuccess != null) {
+            onLoginSuccess.run();
         }
     }
 

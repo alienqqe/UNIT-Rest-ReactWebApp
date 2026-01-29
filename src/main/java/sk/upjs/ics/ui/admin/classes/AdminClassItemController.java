@@ -9,9 +9,10 @@ import javafx.stage.Modality;
 import lombok.Setter;
 import sk.upjs.ics.classes.Class;
 
+import java.text.MessageFormat;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
-import java.util.Locale;
+import java.util.ResourceBundle;
 
 public class AdminClassItemController {
 
@@ -23,6 +24,9 @@ public class AdminClassItemController {
 
     @FXML
     private Label typeLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     @Setter
     private AdminClassCrudActions crud;
@@ -40,11 +44,16 @@ public class AdminClassItemController {
 
     @FXML
     void onDeleteButtonAction(ActionEvent event) {
+        var locale = resources.getLocale();
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm", locale);
         Alert confirm = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Do you want to delete class: " + cls.dayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + ", " +
-                        cls.startsAt().format(DateTimeFormatter.ofPattern("HH:mm")) + " - " +
-                        cls.endsAt().format(DateTimeFormatter.ofPattern("HH:mm")) + "?",
+                MessageFormat.format(
+                        resources.getString("admin.classes.delete.confirm"),
+                        cls.dayOfWeek().getDisplayName(TextStyle.FULL, locale),
+                        cls.startsAt().format(timeFormatter),
+                        cls.endsAt().format(timeFormatter)
+                ),
                 ButtonType.YES, ButtonType.CANCEL
         );
         confirm.initOwner(titleLabel.getScene().getWindow());
@@ -73,20 +82,30 @@ public class AdminClassItemController {
 
     public void setData(Class cls) {
         this.cls = cls;
+        var locale = resources.getLocale();
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm", locale);
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy", locale);
         titleLabel.setText(
-                cls.dayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + ", " +
-                        cls.startsAt().format(DateTimeFormatter.ofPattern("HH:mm")) + " - " +
-                        cls.endsAt().format(DateTimeFormatter.ofPattern("HH:mm"))
+                MessageFormat.format(
+                        resources.getString("admin.classes.item.title"),
+                        cls.dayOfWeek().getDisplayName(TextStyle.FULL, locale),
+                        cls.startsAt().format(timeFormatter),
+                        cls.endsAt().format(timeFormatter)
+                )
         );
 
-        subtitleLabel.setText(
-                cls.room().code() + " • " +
-                        cls.validFrom().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) + " - " +
-                        cls.validTo().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) + " • capacity: " +
-                        cls.capacity()
-        );
+        String capacityText = cls.capacity() == null
+                ? resources.getString("admin.classes.capacity.unlimited")
+                : String.valueOf(cls.capacity());
+        subtitleLabel.setText(MessageFormat.format(
+                resources.getString("admin.classes.item.subtitle"),
+                cls.room().code(),
+                cls.validFrom().format(dateFormatter),
+                cls.validTo().format(dateFormatter),
+                capacityText
+        ));
 
-        typeLabel.setText(cls.type().toString());
+        typeLabel.setText(resources.getString("courses.classType." + cls.type().name()));
         typeLabel.getStyleClass().add(cls.type().getChipStyleClass());
     }
 }

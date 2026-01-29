@@ -17,6 +17,10 @@ public record Room(
         String location,
         Integer capacity
 ) {
+     public Room withId(Long newId) {
+        return new Room(newId, code, location, capacity);
+    }
+
     public static Room fromResultSet(ResultSet rs) throws SQLException {
         return fromResultSet(rs, "");
     }

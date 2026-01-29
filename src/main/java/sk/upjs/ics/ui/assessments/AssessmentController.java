@@ -14,8 +14,10 @@ import sk.upjs.ics.security.Auth;
 import sk.upjs.ics.ui.Refreshable;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 
 public class AssessmentController implements Refreshable {
 
@@ -36,6 +38,9 @@ public class AssessmentController implements Refreshable {
 
     @FXML
     private Label showingTermsLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     private final AssessmentService assessmentService = Factory.INSTANCE.getAssessmentService();
     private final EventService eventService = Factory.INSTANCE.getEventService();
@@ -85,16 +90,16 @@ public class AssessmentController implements Refreshable {
                     .toList();
         }
 
-        showingTermsLabel.setText("Showing terms: " + assessments.size());
+        showingTermsLabel.setText(MessageFormat.format(resources.getString("assessment.showing"), assessments.size()));
 
         long registeredCount = assessments.stream()
                 .filter(a -> a.status() != null && a.status().equals(RegistrationStatus.REGISTERED))
                 .count();
-        registeredLabel.setText("Registered to: " + registeredCount);
+        registeredLabel.setText(MessageFormat.format(resources.getString("assessment.registered.count"), registeredCount));
 
         assessmentContainer.getChildren().clear();
         for (AssessmentItemData assessment : assessments) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("./assessment-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("./assessment-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();

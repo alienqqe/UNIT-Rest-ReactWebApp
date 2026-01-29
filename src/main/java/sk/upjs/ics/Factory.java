@@ -24,6 +24,8 @@ import sk.upjs.ics.events.EventDao;
 import sk.upjs.ics.events.EventService;
 import sk.upjs.ics.events.EventServiceImpl;
 import sk.upjs.ics.events.PostgresEventDao;
+import sk.upjs.ics.mail.MailService;
+import sk.upjs.ics.mail.MailServiceImpl;
 import sk.upjs.ics.majorcourses.MajorCourseDao;
 import sk.upjs.ics.majorcourses.PostgresMajorCourseDao;
 import sk.upjs.ics.majors.*;
@@ -31,21 +33,25 @@ import sk.upjs.ics.rooms.PostgresRoomDao;
 import sk.upjs.ics.rooms.RoomDao;
 import sk.upjs.ics.rooms.RoomService;
 import sk.upjs.ics.rooms.RoomServiceImpl;
+import sk.upjs.ics.security.AuthServiceImpl;
 import sk.upjs.ics.ui.assessments.AssessmentService;
 import sk.upjs.ics.ui.assessments.AssessmentServiceImpl;
+import sk.upjs.ics.security.AuthDao;
+import sk.upjs.ics.security.AuthService;
+import sk.upjs.ics.security.PostgresAuthDao;
 import sk.upjs.ics.ui.courses.CoursesService;
 import sk.upjs.ics.ui.courses.CoursesServiceImpl;
 import sk.upjs.ics.ui.dashboard.DashboardService;
 import sk.upjs.ics.ui.dashboard.DashboardServiceImpl;
 import sk.upjs.ics.ui.timetable.TimetableService;
 import sk.upjs.ics.ui.timetable.TimetableServiceImpl;
+import sk.upjs.ics.users.PostgresUserDao;
+import sk.upjs.ics.users.UserDao;
 import sk.upjs.ics.users.*;
 import sk.upjs.ics.yearenrollments.PostgresYearEnrollmentDao;
 import sk.upjs.ics.yearenrollments.YearEnrollmentDao;
 import sk.upjs.ics.yearenrollments.YearEnrollmentService;
 import sk.upjs.ics.yearenrollments.YearEnrollmentServiceImpl;
-
-import java.util.ArrayList;
 
 public enum Factory {
     INSTANCE;
@@ -58,9 +64,13 @@ public enum Factory {
     private volatile ClassDao classDao;
     private volatile AttendanceDao attendanceDao;
     private volatile ClassMembershipDao classMembershipDao;
+    private volatile RoomDao roomDao;
+    private volatile MajorDao majorDao;
+    private volatile MajorCourseDao majorCourseDao;
     private volatile YearEnrollmentDao yearEnrollmentDao;
     private volatile CourseEnrollmentDao courseEnrollmentDao;
     private volatile EventRegistrationDao eventRegistrationDao;
+    private volatile AuthDao authDao;
 
     private volatile EventService eventService;
     private volatile ClassService classService;
@@ -69,11 +79,15 @@ public enum Factory {
     private volatile YearEnrollmentService yearEnrollmentService;
     private volatile MajorService majorService;
     private volatile UserService userService;
+    private volatile CourseService courseService;
+    private volatile RoomService roomService;
 
     private volatile DashboardService dashboardService;
     private volatile TimetableService timetableService;
     private volatile CoursesService coursesService;
     private volatile AssessmentService assessmentService;
+    private volatile AuthService authService;
+    private volatile MailService mailService;
 
     private final Object lock = new Object();
 
@@ -335,6 +349,28 @@ public enum Factory {
         return timetableService;
     }
 
+    public RoomService getRoomService() {
+        if (roomService == null) {
+            synchronized (lock) {
+                if (roomService == null) {
+                    roomService = new RoomServiceImpl();
+                }
+            }
+        }
+        return roomService;
+    }
+
+    public CourseService getCourseService() {
+        if (courseService == null) {
+            synchronized (lock) {
+                if (courseService == null) {
+                    courseService = new CourseServiceImpl();
+                }
+            }
+        }
+        return courseService;
+    }
+
     public CoursesService getCoursesService() {
         if (coursesService == null) {
             synchronized (lock) {
@@ -355,5 +391,27 @@ public enum Factory {
             }
         }
         return assessmentService;
+    }
+
+    public AuthService getAuthService() {
+        if (authService == null) {
+            synchronized (lock) {
+                if (authService == null) {
+                    authService = new AuthServiceImpl();
+                }
+            }
+        }
+        return authService;
+    }
+
+    public MailService getMailService() {
+        if (mailService == null) {
+            synchronized (lock) {
+                if (mailService == null) {
+                    mailService = new MailServiceImpl();
+                }
+            }
+        }
+        return mailService;
     }
 }

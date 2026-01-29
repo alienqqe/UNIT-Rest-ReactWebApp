@@ -15,9 +15,12 @@ import sk.upjs.ics.Factory;
 import sk.upjs.ics.majors.Major;
 import sk.upjs.ics.majors.MajorService;
 import sk.upjs.ics.ui.Refreshable;
+import sk.upjs.ics.ui.ThemeManager;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.List;
+import java.util.ResourceBundle;
 
 
 public class AdminMajorController implements Refreshable {
@@ -32,6 +35,9 @@ public class AdminMajorController implements Refreshable {
 
     @FXML
     private CheckBox themeToggleCheckBox;
+
+    @FXML
+    private ResourceBundle resources;
 
     private final MajorService majorService = Factory.INSTANCE.getMajorService();
 
@@ -60,11 +66,11 @@ public class AdminMajorController implements Refreshable {
                     .filter(m -> m.name().toLowerCase().contains(search.toLowerCase()) || m.code().toLowerCase().contains(search.toLowerCase()))
                     .toList();
         }
-        showingMajorsLabel.setText("Showing majors: " + majors.size());
+        showingMajorsLabel.setText(MessageFormat.format(resources.getString("admin.majors.showing"), majors.size()));
         majorsContainer.getChildren().clear();
 
         for (Major major : majors) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/ui/admin/majors/major-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/ui/admin/majors/major-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -92,16 +98,17 @@ public class AdminMajorController implements Refreshable {
     }
 
     private void showManagement(Major major) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("./major-management.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("./major-management.fxml"), resources);
         Parent root;
         try {
             root = loader.load();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        ThemeManager.registerRoot(root);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Create major");
+        dialog.setTitle(resources.getString("admin.majors.management.dialog.create"));
         dialog.setScene(new Scene(root));
 
         dialog.initModality(Modality.WINDOW_MODAL);
@@ -110,7 +117,7 @@ public class AdminMajorController implements Refreshable {
         MajorManagementController controller = loader.getController();
         controller.setActions(myCrud);
         if (major != null) {
-            dialog.setTitle("Edit major");
+            dialog.setTitle(resources.getString("admin.majors.management.dialog.edit"));
             controller.setEditMode(major);
         }
 

@@ -110,40 +110,4 @@ public class PostgresCourseInstructorDao implements CourseInstructorDao {
         String query = "DELETE FROM courses_instructors WHERE course_id = ? AND instructor_id = ?";
         jdbcOperations.update(query, courseId, instructorId);
     }
-
-    public int fromResources() {
-        Scanner sc;
-        try {
-            InputStream coursesInstructorsInputStream = MemoryUserDao.class.getResourceAsStream("../sample_data/courses-instructors.csv");
-            if (coursesInstructorsInputStream == null) {
-                throw new FileNotFoundException("Could not find the resource file");
-            }
-            sc = new Scanner(coursesInstructorsInputStream);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        String query = "INSERT INTO courses_instructors (course_id, instructor_id) VALUES (?, ?)";
-
-        int loaded = 0;
-        sc.nextLine(); // skip header
-        while (sc.hasNextLine()) {
-            String line = sc.nextLine();
-            if (line.isBlank()) {
-                continue;
-            }
-
-            String[] parts = line.splitWithDelimiters(",", 0);
-
-            long courseId = Long.parseLong(parts[0]);
-            long instructorId = Long.parseLong(parts[2]);
-            if (isEnrolled(courseId, instructorId)) {
-                continue;
-            }
-
-            jdbcOperations.update(query, courseId, instructorId);
-            loaded++;
-        }
-        return loaded;
-    }
 }

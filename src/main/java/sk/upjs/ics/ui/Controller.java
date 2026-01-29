@@ -13,19 +13,35 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import sk.upjs.ics.classes.ClassService;
 import sk.upjs.ics.courses.Course;
 import sk.upjs.ics.security.Auth;
+import sk.upjs.ics.security.Principal;
 import sk.upjs.ics.ui.admin.classes.AdminClassController;
 import sk.upjs.ics.ui.admin.courses.AdminCourseController;
 import sk.upjs.ics.ui.dashboard.*;
 import sk.upjs.ics.Factory;
 import sk.upjs.ics.events.EventService;
+import sk.upjs.ics.users.User;
 
 import java.io.IOException;
 import java.util.*;
 
 public class Controller {
+
+    @FXML
+    private VBox adminButtonsContainer;
+
+    @FXML
+    private Button adminCoursesButton;
+
+    @FXML
+    private Button adminMajorsButton;
+
+    @FXML
+    private Button adminRoomsButton;
+
+    @FXML
+    private Button adminUsersButton;
 
     @FXML
     private Button assessmentsButton;
@@ -37,9 +53,6 @@ public class Controller {
     private Button backButton;
 
     @FXML
-    private Button consultationsButton;
-
-    @FXML
     private StackPane contentStackPane;
 
     @FXML
@@ -47,21 +60,6 @@ public class Controller {
 
     @FXML
     private Button dashboardButton;
-
-    @FXML
-    private VBox dashboardClassesContainer;
-
-    @FXML
-    private Label dashboardClassesStatisticsLabel;
-
-    @FXML
-    private Label dashboardDayStatisticsLabel;
-
-    @FXML
-    private Label dashboardUserWelcomeLabel;
-
-    @FXML
-    private Label dashboardWeekSemesterLabel;
 
     @FXML
     private BorderPane root;
@@ -73,10 +71,10 @@ public class Controller {
     private Label screenTitleLabel;
 
     @FXML
-    private Button timetableButton;
+    private VBox studentButtonsContainer;
 
     @FXML
-    private VBox dashboardEventsContainer;
+    private Button timetableButton;
 
     @FXML
     private Label userNameLabel;
@@ -84,37 +82,19 @@ public class Controller {
     @FXML
     private Label userRoleLabel;
 
-    @FXML
-    private Button adminMajorsButton;
-
-    @FXML
-    private Button adminUsersButton;
-
-    @FXML
-    private Button adminCoursesButton;
-
-    @FXML
-    private Button adminRoomsButton;
-
     private final Map<String, Screen> screenCache = new HashMap<>();
     private Button activeButton;
     private Parent activeRoot;
-
-    private final DashboardService dashboardService = Factory.INSTANCE.getDashboardService();
-
-    private final EventService eventService = Factory.INSTANCE.getEventService();
-    private final ClassService classService = Factory.INSTANCE.getClassService();
 
     private final MainNavActions myNav = getNavActions();
 
     @FXML
     private ResourceBundle resources;
 
-
     @FXML
     void onAssessmentsButtonAction(ActionEvent event) {
-        screenTitleLabel.setText("Assessments & consultations");
-        screenDescriptionLabel.setText("Sign up for tests and exams, register to consultations");
+        screenTitleLabel.setText(I18N.get("screen.assessments.title"));
+        screenDescriptionLabel.setText(I18N.get("screen.assessments.description"));
         showScreen("./assessments/assessment.fxml");
         setActiveButton(assessmentsButton);
     }
@@ -126,11 +106,6 @@ public class Controller {
             screenCache.remove("./admin/classes/admin-class.fxml");
         }
         hideBackButton();
-    }
-
-    @FXML
-    void onConsultationsButtonAction(ActionEvent event) {
-
     }
 
     @FXML
@@ -156,6 +131,7 @@ public class Controller {
             loader.setResources(ResourceBundle.getBundle("sk.upjs.ics.i18n.messages", I18N.getLocale()));
 
             Parent root = loader.load();
+            ThemeManager.registerRoot(root);
 
             Stage popupStage = new Stage();
             popupStage.setTitle("Settings");
@@ -183,11 +159,26 @@ public class Controller {
 
     @FXML
     private void initialize() {
-        avatarLetterLabel.setText(Auth.INSTANCE.getPrincipal().getName().substring(0, 1));
-        userNameLabel.setText(Auth.INSTANCE.getPrincipal().getName());
-        userRoleLabel.setText(Auth.INSTANCE.getPrincipal().getRole().name());
+        Principal principal = Auth.INSTANCE.getPrincipal();
 
-        onDashboardButtonAction(null);
+        ThemeManager.registerRoot(root);
+
+        avatarLetterLabel.setText(principal.getName().substring(0, 1));
+        userNameLabel.setText(principal.getName());
+        userRoleLabel.setText(principal.getRole().name());
+
+        switch (principal.getRole()) {
+            case ADMIN -> {
+                studentButtonsContainer.setVisible(false);
+                studentButtonsContainer.setManaged(false);
+                onAdminMajorsAction(null);
+            }
+            case INSTRUCTOR, STUDENT -> {
+                adminButtonsContainer.setVisible(false);
+                adminButtonsContainer.setManaged(false);
+                onDashboardButtonAction(null);
+            }
+        }
     }
 
     private Screen showScreen(String fxmlPath) {
@@ -266,11 +257,11 @@ public class Controller {
     }
 
     public void setLightTheme() {
-        root.getStyleClass().remove("theme-dark");
+        ThemeManager.setDarkTheme(false);
     }
 
     public void setDarkTheme() {
-        root.getStyleClass().add("theme-dark");
+        ThemeManager.setDarkTheme(true);
     }
 
     @FXML
@@ -327,8 +318,9 @@ public class Controller {
 
             @Override
             public void showAdminClasses(Course course) {
-                screenTitleLabel.setText("Course classes");
-                screenDescriptionLabel.setText("Create, update or delete classes for " + course.name() + " (" + course.code() + ")");
+                screenTitleLabel.setText(I18N.get("screen.admin.classes.title"));
+                screenDescriptionLabel.setText(I18N.get("screen.admin.classes.description") + " " +
+                        course.name() + " (" + course.code() + ")");
                 Screen screen = showScreen("./admin/classes/admin-class.fxml");
                 if (screen.controller() instanceof AdminClassController c) {
                     c.setNav(myNav);
@@ -360,26 +352,6 @@ public class Controller {
             @Override
             public void showYearRegistration(User user) {
 
-            }
-
-            @Override
-            public void showHome() {
-                var role = Auth.INSTANCE.getPrincipal().getRole();
-
-                switch (role) {
-                    case ADMIN -> {
-                        screenTitleLabel.setText(I18N.get("screen.admin.title"));
-                        screenDescriptionLabel.setText(I18N.get("screen.admin.description"));
-                        showScreen("./admin/users/user.fxml");
-                        setActiveButton(adminUsersButton);
-                    }
-                    case INSTRUCTOR, STUDENT -> {
-                        screenTitleLabel.setText(I18N.get("screen.dashboard.title"));
-                        screenDescriptionLabel.setText(I18N.get("screen.dashboard.description"));
-                        showScreen("./dashboard/dashboard.fxml");
-                        setActiveButton(dashboardButton);
-                    }
-                }
             }
         };
     }

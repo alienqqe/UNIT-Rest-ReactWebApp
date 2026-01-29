@@ -13,6 +13,7 @@ import sk.upjs.ics.ui.FeedbackActions;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 @Getter
 public class CourseModel {
@@ -31,35 +32,37 @@ public class CourseModel {
     private final StringProperty seminarAbsencesProperty = new SimpleStringProperty();
 
     private final FeedbackActions feedback;
+    private final ResourceBundle resources;
 
-    public CourseModel(FeedbackActions feedback) {
+    public CourseModel(FeedbackActions feedback, ResourceBundle resources) {
         this.feedback = feedback;
+        this.resources = resources;
     }
 
     public Course getCourse() {
         String name = nameProperty.getValue();
         if (name == null || name.isEmpty()) {
-            feedback.setErrorMessage("Name is required");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.name.required"));
             return null;
         }
         if (name.length() > 100) {
-            feedback.setErrorMessage("Name can’t be longer than 100 characters");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.name.length"));
             return null;
         }
 
         String code = codeProperty.getValue();
         if (code == null || code.isEmpty()) {
-            feedback.setErrorMessage("Code is required");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.code.required"));
             return null;
         }
         if (code.length() > 32) {
-            feedback.setErrorMessage("Code can’t be longer than 32 characters");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.code.length"));
             return null;
         }
 
         String creditsStr = creditsProperty.getValue();
         if (creditsStr == null || creditsStr.isEmpty()) {
-            feedback.setErrorMessage("Credits is required");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.credits.required"));
             return null;
         }
 
@@ -67,24 +70,24 @@ public class CourseModel {
         try {
             credits = Integer.parseInt(creditsStr);
         } catch (NumberFormatException e) {
-            feedback.setErrorMessage("Credits must be an integer number");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.credits.integer"));
             return null;
         }
 
         if (credits <= 0) {
-            feedback.setErrorMessage("Credits must be greater than 0");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.credits.min"));
             return null;
         }
 
         Semester semester = semesterProperty.getValue();
         if (semester == null) {
-            feedback.setErrorMessage("Semester is required");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.semester.required"));
             return null;
         }
 
         Completion completion = completionProperty.getValue();
         if (completion == null) {
-            feedback.setErrorMessage("Completion is required");
+            feedback.setErrorMessage(resources.getString("admin.courses.error.completion.required"));
             return null;
         }
 
@@ -104,12 +107,12 @@ public class CourseModel {
                 try {
                     hours = Integer.parseInt(classHourStr);
                 } catch (NumberFormatException e) {
-                    feedback.setErrorMessage("Hours must be integer numbers");
+                    feedback.setErrorMessage(resources.getString("admin.courses.error.hours.integer"));
                     return null;
                 }
 
                 if (hours <= 0) {
-                    feedback.setErrorMessage("Hours must be greater than 0 or empty");
+                    feedback.setErrorMessage(resources.getString("admin.courses.error.hours.min"));
                     return null;
                 }
                 classHours.put(type, hours);
@@ -132,12 +135,12 @@ public class CourseModel {
             try {
                 absences = Integer.parseInt(classAbsencesStr);
             } catch (NumberFormatException e) {
-                feedback.setErrorMessage("Absences must be integer numbers");
+                feedback.setErrorMessage(resources.getString("admin.courses.error.absences.integer"));
                 return null;
             }
 
             if (absences < 0) {
-                feedback.setErrorMessage("Absences must be at least 0 or empty");
+                feedback.setErrorMessage(resources.getString("admin.courses.error.absences.min"));
                 return null;
             }
             classAbsences.put(type, absences);

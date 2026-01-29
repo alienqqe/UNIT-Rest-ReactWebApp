@@ -102,23 +102,15 @@ public class DashboardController implements Refreshable {
         int classesCount = dashboardData.todayClasses().size();
         int eventsCount = dashboardData.upcomingEvents().size();
 
-        dashboardUserWelcomeLabel.setText(t("dashboard.greeting.title", name));
-        dashboardDayStatisticsLabel.setText(t("dashboard.greeting.subtitle", classesCount, eventsCount));
-        dashboardWeekSemesterLabel.setText(t("dashboard.weekSemester", dashboardData.week(), dashboardData.semester()));
+        dashboardUserWelcomeLabel.setText(java.text.MessageFormat.format(resources.getString("dashboard.greeting.title"), name));
+        dashboardDayStatisticsLabel.setText(java.text.MessageFormat.format(resources.getString("dashboard.greeting.subtitle"), classesCount, eventsCount));
+        dashboardWeekSemesterLabel.setText(java.text.MessageFormat.format(resources.getString("dashboard.weekSemester"), dashboardData.week(), dashboardData.semester()));
 
         var locale = resources.getLocale();
         String dateText = dashboardData.date().format(DateTimeFormatter.ofPattern("dd MMM uuuu", locale));
         dashboardClassesStatisticsLabel.setText(
-                t("dashboard.today.meta", dashboardData.dayOfWeek(), dateText, classesCount)
-        );
-
-
+                java.text.MessageFormat.format(resources.getString("dashboard.today.meta"), dashboardData.dayOfWeek(), dateText, classesCount));
         loadClasses(dashboardData.todayClasses());
         loadEvents(dashboardData.upcomingEvents());
     }
-
-    private String t(String key, Object... args) {
-        return java.text.MessageFormat.format(resources.getString(key), args);
-    }
-
 }

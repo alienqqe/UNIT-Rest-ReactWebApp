@@ -17,6 +17,10 @@ public record User(
         boolean active,
         Role role
 ) {
+    public User withId(Long newId) {
+        return new User(newId, name, surname, email, gender, birthdate, active, role);
+    }
+
     public static User fromResultSet(ResultSet rs) throws SQLException {
         return fromResultSet(rs, "");
     }

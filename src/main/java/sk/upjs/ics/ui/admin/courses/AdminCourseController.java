@@ -7,6 +7,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -19,9 +20,13 @@ import sk.upjs.ics.courses.CourseService;
 import sk.upjs.ics.courses.Semester;
 import sk.upjs.ics.ui.MainNavActions;
 import sk.upjs.ics.ui.Refreshable;
+import sk.upjs.ics.ui.ThemeManager;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.List;
+import java.util.ResourceBundle;
+import javafx.util.StringConverter;
 
 public class AdminCourseController implements Refreshable {
     @FXML
@@ -38,6 +43,9 @@ public class AdminCourseController implements Refreshable {
 
     @FXML
     private Label showingCoursesLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     private final CourseService courseService = Factory.INSTANCE.getCourseService();
 
@@ -58,10 +66,60 @@ public class AdminCourseController implements Refreshable {
     void initialize() {
         searchTextField.textProperty().addListener((obs, o, n) -> loadCourses());
 
+        completionComboBox.setConverter(new StringConverter<Completion>() {
+            @Override
+            public String toString(Completion completion) {
+                return completion == null ? "" : resources.getString("courses.completion." + completion.name());
+            }
+
+            @Override
+            public Completion fromString(String string) {
+                return null;
+            }
+        });
+        completionComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(Completion item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.completion." + item.name()));
+            }
+        });
+        completionComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Completion item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.completion." + item.name()));
+            }
+        });
         completionComboBox.getItems().add(null);
         completionComboBox.getItems().addAll(Completion.values());
         completionComboBox.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> loadCourses());
 
+        semesterComboBox.setConverter(new StringConverter<Semester>() {
+            @Override
+            public String toString(Semester semester) {
+                return semester == null ? "" : resources.getString("courses.semester." + semester.name());
+            }
+
+            @Override
+            public Semester fromString(String string) {
+                return null;
+            }
+        });
+        semesterComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(Semester item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.semester." + item.name()));
+            }
+        });
+        semesterComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Semester item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.semester." + item.name()));
+            }
+        });
         semesterComboBox.getItems().add(null);
         semesterComboBox.getItems().addAll(Semester.values());
         semesterComboBox.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> loadCourses());
@@ -101,11 +159,11 @@ public class AdminCourseController implements Refreshable {
                     .toList();
         }
 
-        showingCoursesLabel.setText("Showing courses: " + courses.size());
+        showingCoursesLabel.setText(MessageFormat.format(resources.getString("admin.courses.showing"), courses.size()));
 
         courseContainer.getChildren().clear();
         for (Course course : courses) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("./admin-course-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("./admin-course-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -122,16 +180,17 @@ public class AdminCourseController implements Refreshable {
     }
 
     private void showManagement(Course course) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("./course-management.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("./course-management.fxml"), resources);
         Parent root;
         try {
             root = loader.load();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        ThemeManager.registerRoot(root);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Create course");
+        dialog.setTitle(resources.getString("admin.courses.management.dialog.create"));
         dialog.setScene(new Scene(root));
 
         dialog.initModality(Modality.WINDOW_MODAL);
@@ -140,7 +199,7 @@ public class AdminCourseController implements Refreshable {
         CourseManagementController controller = loader.getController();
         controller.setCrud(myCrud);
         if (course != null) {
-            dialog.setTitle("Edit course");
+            dialog.setTitle(resources.getString("admin.courses.management.dialog.edit"));
             controller.setEditMode(course);
         }
 

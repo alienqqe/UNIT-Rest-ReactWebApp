@@ -11,7 +11,8 @@ import sk.upjs.ics.courses.Completion;
 import sk.upjs.ics.courses.Course;
 import sk.upjs.ics.courses.Semester;
 import sk.upjs.ics.ui.FeedbackActions;
-import sk.upjs.ics.ui.admin.classes.AdminClassCrudActions;
+
+import java.util.ResourceBundle;
 
 public class CourseManagementController {
     @FXML
@@ -56,15 +57,69 @@ public class CourseManagementController {
     @FXML
     private Label titleLabel;
 
+    @FXML
+    private ResourceBundle resources;
+
     @Setter
     private AdminCourseCrudActions crud;
 
-    private final CourseModel model = new CourseModel(getFeedbackActions());
+    private CourseModel model;
 
     @FXML
     void initialize() {
+        model = new CourseModel(getFeedbackActions(), resources);
         semesterComboBox.getItems().addAll(Semester.values());
         completionComboBox.getItems().addAll(Completion.values());
+        semesterComboBox.setConverter(new javafx.util.StringConverter<Semester>() {
+            @Override
+            public String toString(Semester semester) {
+                return semester == null ? "" : resources.getString("courses.semester." + semester.name());
+            }
+
+            @Override
+            public Semester fromString(String string) {
+                return null;
+            }
+        });
+        semesterComboBox.setCellFactory(listView -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Semester item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.semester." + item.name()));
+            }
+        });
+        semesterComboBox.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Semester item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.semester." + item.name()));
+            }
+        });
+        completionComboBox.setConverter(new javafx.util.StringConverter<Completion>() {
+            @Override
+            public String toString(Completion completion) {
+                return completion == null ? "" : resources.getString("courses.completion." + completion.name());
+            }
+
+            @Override
+            public Completion fromString(String string) {
+                return null;
+            }
+        });
+        completionComboBox.setCellFactory(listView -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Completion item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.completion." + item.name()));
+            }
+        });
+        completionComboBox.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Completion item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : resources.getString("courses.completion." + item.name()));
+            }
+        });
 
         nameLabel.textProperty().bindBidirectional(model.getNameProperty());
         codeLabel.textProperty().bindBidirectional(model.getCodeProperty());
@@ -101,8 +156,8 @@ public class CourseManagementController {
     }
 
     public void setEditMode(Course course) {
-        titleLabel.setText("Edit course");
-        managmenetButton.setText("Update");
+        titleLabel.setText(resources.getString("admin.courses.management.title.edit"));
+        managmenetButton.setText(resources.getString("admin.courses.management.button.update"));
         model.setEditMode(course);
     }
 

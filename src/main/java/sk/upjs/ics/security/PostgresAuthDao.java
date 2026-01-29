@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 import sk.upjs.ics.exceptions.AuthenticationException;
+import sk.upjs.ics.exceptions.NotFoundException;
 import sk.upjs.ics.users.Role;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class PostgresAuthDao implements AuthDao {
         this.jdbcOperations = jdbcOperations;
     }
 
-    private final String selectUserQuery = "SELECT id, name, email, role, password_hash FROM unit.users WHERE email = ?";
+    private final String selectPrincipalWithPasswordQuery = "SELECT id, name, email, role, password_hash FROM users WHERE email = ?";
 
     private final RowMapper<PrincipalWithPassword> rowMapper = (rs, rowNum) -> {
         var principal = new Principal();
@@ -32,25 +33,25 @@ public class PostgresAuthDao implements AuthDao {
     };
 
     @Override
-    public Principal authenticate(String email, String password) throws AuthenticationException {
-        List<PrincipalWithPassword> principals = jdbcOperations.query(selectUserQuery, rowMapper, email);
-        if (principals.size() > 1) {
-            throw new IllegalStateException("Multiple users with the same email found.");
+    public PrincipalWithPassword getPrincipalWithPasswordByPassword(String email) {
+        if (email == null || email.isEmpty()) {
+            throw new IllegalArgumentException("Email is null or empty");
         }
 
-        if (principals.isEmpty()) {
-            throw new AuthenticationException("Invalid credentials.");
+        List<PrincipalWithPassword> principal = jdbcOperations.query(selectPrincipalWithPasswordQuery, rowMapper, email);
+        if (principal.isEmpty()) {
+            throw new NotFoundException("User with email " + email + " not found");
+        }
+        return principal.getFirst();
+    }
+
+    @Override
+    public void updatePassword(long userId, String passwordHash) {
+        if (passwordHash == null || passwordHash.isEmpty()) {
+            throw new IllegalArgumentException("Password hash is null or empty");
         }
 
-        var principal = principals.get(0);
-
-        boolean ok = BCrypt.checkpw(password, principal.getPassword());
-        if (!ok) {
-            throw new AuthenticationException("Invalid credentials.");
-        }
-
-        return principal.getPrincipal();
-
-
+        String query = "UPDATE users SET password_hash = ? WHERE id = ?";
+        jdbcOperations.update(query, passwordHash, userId);
     }
 }

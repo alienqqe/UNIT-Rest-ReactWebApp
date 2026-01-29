@@ -1,3 +1,4 @@
+
 package sk.upjs.ics.ui.admin.rooms;
 
 import javafx.event.ActionEvent;
@@ -11,16 +12,18 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import sk.upjs.ics.Factory;
-import sk.upjs.ics.majors.Major;
 import sk.upjs.ics.rooms.Room;
 import sk.upjs.ics.rooms.RoomService;
 import sk.upjs.ics.ui.Refreshable;
+import sk.upjs.ics.ui.ThemeManager;
 import sk.upjs.ics.ui.admin.majors.AdminMajorCrudActions;
 import sk.upjs.ics.ui.admin.majors.AdminMajorNavActions;
 import sk.upjs.ics.ui.admin.majors.MajorManagementController;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.List;
+import java.util.ResourceBundle;
 
 public class AdminRoomController implements Refreshable {
     @FXML
@@ -32,6 +35,9 @@ public class AdminRoomController implements Refreshable {
 
     @FXML
     public Label showingRoomsLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     private final RoomService roomService = Factory.INSTANCE.getRoomService();
     private List<Room> roomCache = null;
@@ -58,9 +64,10 @@ public class AdminRoomController implements Refreshable {
                     .filter(r -> r.location().toLowerCase().contains(search.toLowerCase()) || r.code().toLowerCase().contains(search.toLowerCase()))
                     .toList();
         }
+        showingRoomsLabel.setText(MessageFormat.format(resources.getString("admin.rooms.showing"), rooms.size()));
         roomsContainer.getChildren().clear();
         for (Room room : rooms) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/ui/admin/rooms/room-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/ui/admin/rooms/room-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -72,7 +79,6 @@ public class AdminRoomController implements Refreshable {
             controller.setCrud(myCrud);
             controller.setNav(myNav);
 
-            showingRoomsLabel.setText("Showing rooms: " + rooms.size());
             roomsContainer.getChildren().add(root);
         }
     }
@@ -85,16 +91,17 @@ public class AdminRoomController implements Refreshable {
 
 
     private void showManagement(Room room) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("./room-management.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("./room-management.fxml"), resources);
         Parent root;
         try {
             root = loader.load();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        ThemeManager.registerRoot(root);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Create room");
+        dialog.setTitle(resources.getString("admin.rooms.management.dialog.create"));
         dialog.setScene(new Scene(root));
 
         dialog.initModality(Modality.WINDOW_MODAL);
@@ -103,7 +110,7 @@ public class AdminRoomController implements Refreshable {
         RoomManagementController controller = loader.getController();
         controller.setActions(myCrud);
         if (room != null) {
-            dialog.setTitle("Edit room");
+            dialog.setTitle(resources.getString("admin.rooms.management.dialog.edit"));
             controller.setEditMode(room);
         }
 

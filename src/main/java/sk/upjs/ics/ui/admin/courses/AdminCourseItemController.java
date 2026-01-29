@@ -9,6 +9,9 @@ import javafx.stage.Modality;
 import lombok.Setter;
 import sk.upjs.ics.courses.Course;
 
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
+
 public class AdminCourseItemController {
 
     @FXML
@@ -22,6 +25,9 @@ public class AdminCourseItemController {
 
     @FXML
     private Label statisticsLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     private Course course;
     @Setter
@@ -40,7 +46,7 @@ public class AdminCourseItemController {
     void onDeleteButtonAction(ActionEvent event) {
         Alert confirm = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Do you want to delete course: " + course.name() + " (" + course.code() + ")?",
+                MessageFormat.format(resources.getString("admin.courses.delete.confirm"), course.name(), course.code()),
                 ButtonType.YES, ButtonType.CANCEL
         );
         confirm.initOwner(nameLabel.getScene().getWindow());
@@ -77,8 +83,8 @@ public class AdminCourseItemController {
     public void setData(Course course) {
         this.course = course;
         nameLabel.setText(course.name());
-        statisticsLabel.setText(course.code() + " • " + course.credits() + " credits");
-        semesterLabel.setText(course.semester().toString());
-        completionLabel.setText(course.completion().toString());
+        statisticsLabel.setText(MessageFormat.format(resources.getString("admin.courses.item.stats"), course.code(), course.credits()));
+        semesterLabel.setText(resources.getString("courses.semester." + course.semester().name()));
+        completionLabel.setText(resources.getString("courses.completion." + course.completion().name()));
     }
 }

@@ -16,8 +16,10 @@ import sk.upjs.ics.courseenrollments.Grade;
 import sk.upjs.ics.users.User;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 public class CourseItemController {
@@ -58,6 +60,9 @@ public class CourseItemController {
     @FXML
     private Label viewTypeLabel;
 
+    @FXML
+    private ResourceBundle resources;
+
     private Long courseId;
     private MyCourseItemActions myCourseItemActions;
     private AvailableCourseItemActions availableCourseItemActions;
@@ -67,7 +72,7 @@ public class CourseItemController {
         if (myCourseItemActions != null) {
             Alert confirm = new Alert(
                     Alert.AlertType.CONFIRMATION,
-                    "Do you want to unregister from this course?",
+                    resources.getString("courses.course.unregister.confirm"),
                     ButtonType.YES, ButtonType.CANCEL
             );
             confirm.initOwner(registrationButton.getScene().getWindow());
@@ -89,50 +94,56 @@ public class CourseItemController {
         this.myCourseItemActions = actions;
 
         nameLabel.setText(data.courseWithGrade().course().name());
-        statisticsLabel.setText(data.courseWithGrade().course().code() + " • " + data.courseWithGrade().course().credits() + " credits");
+        statisticsLabel.setText(MessageFormat.format(resources.getString(
+                "courses.course.stats"),
+                data.courseWithGrade().course().code(),
+                data.courseWithGrade().course().credits()
+        ));
 
-        requirementLabel.setText(data.requirement().toString());
-        semesterLabel.setText(data.courseWithGrade().course().semester().toString());
-        completionLabel.setText(data.courseWithGrade().course().completion().toString());
+        requirementLabel.setText(resources.getString("courses.requirement." + data.requirement().name()));
+        semesterLabel.setText(resources.getString("courses.semester." + data.courseWithGrade().course().semester().name()));
+        completionLabel.setText(resources.getString("courses.completion." + data.courseWithGrade().course().completion().name()));
 
         if (data.courseWithGrade().grade() != null) {
-            viewTypeLabel.setText("Grade:");
-            hoursLabel.setText("Your final grade is");
+            viewTypeLabel.setText(resources.getString("courses.grade.label"));
+            hoursLabel.setText(resources.getString("courses.grade.subtitle"));
 
             Grade grade = data.courseWithGrade().grade();
             String gradeDescription = null;
             String gradeStyle = null;
             switch (grade) {
                 case A -> {
-                    gradeDescription = "Excellent";
+                    gradeDescription = resources.getString("courses.grade.desc.A");
                     gradeStyle = "chip--green";
                 }
                 case B -> {
-                    gradeDescription = "Very well";
+                    gradeDescription = resources.getString("courses.grade.desc.B");
                     gradeStyle = "chip--teal";
                 }
                 case C -> {
-                    gradeDescription = "Well";
+                    gradeDescription = resources.getString("courses.grade.desc.C");
                     gradeStyle = "chip--blue";
                 }
                 case D -> {
-                    gradeDescription = "Satisfying";
+                    gradeDescription = resources.getString("courses.grade.desc.D");
                     gradeStyle = "chip--purple";
                 }
                 case E -> {
-                    gradeDescription = "Sufficiently";
+                    gradeDescription = resources.getString("courses.grade.desc.E");
                     gradeStyle = "chip--yellow";
                 }
                 case FX, X -> {
-                    gradeDescription = "Insufficient";
+                    gradeDescription = resources.getString("courses.grade.desc.FX");
                     gradeStyle = "chip--red";
                 }
                 case ABS -> {
-                    gradeDescription = "Completed";
+                    gradeDescription = resources.getString("courses.grade.desc.ABS");
                 }
             }
             gradeLabel.setText(grade.name());
-            gradeLabel.getStyleClass().add(gradeStyle);
+            if (gradeStyle != null) {
+                gradeLabel.getStyleClass().add(gradeStyle);
+            }
             gradeDescriptionLabel.setText(gradeDescription);
             gradeContainer.setVisible(true);
             gradeContainer.setManaged(true);
@@ -141,15 +152,16 @@ public class CourseItemController {
         if (data.canUnenroll()) {
             registrationButton.setVisible(true);
             registrationButton.setManaged(true);
-            registrationButton.setText("Registered");
+            registrationButton.setText(resources.getString("courses.button.registered"));
             registrationButton.getStyleClass().remove("action-button--default");
             registrationButton.getStyleClass().add("action-button--registered");
             if (data.classItemsData() != null && !data.classItemsData().isEmpty()) {
-                viewTypeLabel.setText("Classes:");
+                viewTypeLabel.setText(resources.getString("courses.classes.label"));
                 Map<ClassType, Integer> hours = data.courseWithGrade().course().classHours();
-                String hoursStr = "Choose";
+                String hoursStr = resources.getString("courses.classes.choose");
                 for (Map.Entry<ClassType, Integer> entry : hours.entrySet()) {
-                    hoursStr += " " + entry.getValue() + " " + entry.getKey();
+                    hoursStr += " " + entry.getValue() + " " +
+                            resources.getString("courses.classType." + entry.getKey().name());
                 }
                 hoursLabel.setText(hoursStr);
                 loadClasses(data.classItemsData());
@@ -159,7 +171,7 @@ public class CourseItemController {
 
     private void loadClasses(List<ClassRegistrationItemData> classItemsData) {
         for (ClassRegistrationItemData data : classItemsData) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("./class-registration-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("./class-registration-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -181,29 +193,34 @@ public class CourseItemController {
         this.availableCourseItemActions = actions;
 
         nameLabel.setText(data.course().name());
-        String statistics = data.course().code() + " • " + data.course().credits() + " credits";
+        String statistics = MessageFormat.format(resources.getString("courses.course.stats"), data.course().code(), data.course().credits());
 
         String instructors = (data.instructors() == null || data.instructors().isEmpty())
                 ? ""
-                : " • " + data.instructors().stream()
+                : data.instructors().stream()
                     .map(User::name)
                     .collect(Collectors.joining(", "));
 
-        statisticsLabel.setText(statistics + instructors);
+        if (instructors.isEmpty()) {
+            statisticsLabel.setText(statistics);
+        } else {
+            statisticsLabel.setText(MessageFormat.format(resources.getString("courses.course.stats.withInstructors"), data.course().code(), data.course().credits(), instructors));
+        }
 
-        requirementLabel.setText(data.requirement().toString());
-        semesterLabel.setText(data.course().semester().toString());
-        completionLabel.setText(data.course().completion().toString());
+        requirementLabel.setText(resources.getString("courses.requirement." + data.requirement().name()));
+        semesterLabel.setText(resources.getString("courses.semester." + data.course().semester().name()));
+        completionLabel.setText(resources.getString("courses.completion." + data.course().completion().name()));
 
-        viewTypeLabel.setText("Registration:");
+        viewTypeLabel.setText(resources.getString("courses.registration.label"));
 
         String years = data.recommendedYears().stream()
                 .map(Object::toString)
                 .collect(Collectors.joining(", "));
-        hoursLabel.setText("Recommended years: " + years);
+        hoursLabel.setText(MessageFormat.format(resources.getString("courses.recommendedYears"), years));
 
         registrationButton.getStyleClass().remove("action-button--registered");
         registrationButton.getStyleClass().add("action-button--default");
+        registrationButton.setText(resources.getString("courses.button.signUp"));
         registrationButton.setVisible(true);
         registrationButton.setManaged(true);
     }

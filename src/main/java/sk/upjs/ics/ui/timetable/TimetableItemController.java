@@ -37,8 +37,11 @@ public class TimetableItemController {
 
         String room = (data.event().room() == null) ? resources.getString("timetable.item.online") : data.event().room().code();
         timetableStatisticsLabel.setText(java.text.MessageFormat.format(resources.getString("timetable.item.stats"), data.event().course().code(), start, end, room));
-        timetableTypeLabel.setText(resources.getString("timetable.type." + data.event().type().name()));
 
+        if (data.event().canceled()) {
+            timetableTypeLabel.setText("CANCELED");
+            return;
+        }
         String style = null;
         switch (data.event().type()) {
             case LECTURE -> style = "chip--blue";
@@ -48,6 +51,7 @@ public class TimetableItemController {
             case TEST -> style = "chip--yellow";
             case EXAM -> style = "chip--red";
         }
+        timetableTypeLabel.setText(resources.getString("timetable.type." + data.event().type().name()));
         timetableTypeLabel.getStyleClass().add(style);
     }
 }

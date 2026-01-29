@@ -9,6 +9,8 @@ import javafx.stage.Modality;
 import lombok.Setter;
 import sk.upjs.ics.majors.Major;
 
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
 
 public class AdminMajorItemController {
     @FXML
@@ -19,6 +21,9 @@ public class AdminMajorItemController {
 
     @FXML
     private Label yearLabel;
+
+    @FXML
+    private ResourceBundle resources;
 
     private Major major;
 
@@ -33,14 +38,14 @@ public class AdminMajorItemController {
 
         nameLabel.setText(major.name());
         codeLabel.setText(major.code());
-        yearLabel.setText(major.yearsOfStudy() + " years");
+        yearLabel.setText(MessageFormat.format(resources.getString("admin.majors.item.years"), major.yearsOfStudy()));
     }
 
     @FXML
     void onDeleteButtonAction(ActionEvent event) {
         Alert confirm = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Do you want to delete course: " + major.name() + " (" + major.code() + ")?",
+                MessageFormat.format(resources.getString("admin.majors.delete.confirm"), major.name(), major.code()),
                 ButtonType.YES, ButtonType.CANCEL
         );
         confirm.initOwner(nameLabel.getScene().getWindow());

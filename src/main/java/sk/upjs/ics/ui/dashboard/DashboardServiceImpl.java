@@ -49,7 +49,8 @@ public class DashboardServiceImpl implements DashboardService {
             todayClasses.add(row);
         }
 
-        int week = calendarService.getCurrentAcademicWeek();
+        Integer weekObj = calendarService.getCurrentAcademicWeek();
+        int week = weekObj != null ? weekObj : 0;
         Semester semester = calendarService.getCurrentSemester();
         DayOfWeek dayOfWeek = LocalDate.now().getDayOfWeek();
         LocalDate date = LocalDate.now();

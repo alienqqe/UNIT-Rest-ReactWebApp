@@ -14,11 +14,14 @@ import lombok.Setter;
 import sk.upjs.ics.Factory;
 import sk.upjs.ics.ui.MainNavActions;
 import sk.upjs.ics.ui.Refreshable;
+import sk.upjs.ics.ui.ThemeManager;
 import sk.upjs.ics.users.User;
 import sk.upjs.ics.users.UserService;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.List;
+import java.util.ResourceBundle;
 
 public class AdminUserController implements Refreshable {
 
@@ -30,6 +33,9 @@ public class AdminUserController implements Refreshable {
 
     @FXML
     public TextField searchTextField;
+
+    @FXML
+    private ResourceBundle resources;
 
     private final UserService userService = Factory.INSTANCE.getUserService();
 
@@ -60,9 +66,10 @@ public class AdminUserController implements Refreshable {
                     .filter(u -> u.surname().toLowerCase().contains(search.toLowerCase()) || u.name().toLowerCase().contains(search.toLowerCase()))
                     .toList();
         }
+        showingUsersLabel.setText(MessageFormat.format(resources.getString("admin.users.showing"), users.size()));
         userContainer.getChildren().clear();
         for (User user : users) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/ui/admin/users/user-item.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sk/upjs/ics/ui/admin/users/user-item.fxml"), resources);
             Parent root;
             try {
                 root = loader.load();
@@ -74,22 +81,22 @@ public class AdminUserController implements Refreshable {
             controller.setCrud(myCrud);
             controller.setNav(myNav);
 
-            showingUsersLabel.setText("Showing users: " + users.size());
             userContainer.getChildren().add(root);
         }
     }
 
     private void showManagement(User user) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("./user-management.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("./user-management.fxml"), resources);
         Parent root;
         try {
             root = loader.load();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        ThemeManager.registerRoot(root);
 
         Stage dialog = new Stage();
-        dialog.setTitle("Create user");
+        dialog.setTitle(resources.getString("admin.users.management.dialog.create"));
         dialog.setScene(new Scene(root));
 
         dialog.initModality(Modality.WINDOW_MODAL);
@@ -98,14 +105,12 @@ public class AdminUserController implements Refreshable {
         UserManagementController controller = loader.getController();
         controller.setActions(myCrud);
         if (user != null) {
-            dialog.setTitle("Edit user");
+            dialog.setTitle(resources.getString("admin.users.management.dialog.edit"));
             controller.setEditMode(user);
         }
 
         dialog.showAndWait();
     }
-
-
 
     private AdminUserCrudActions getCrudActions() {
         return new AdminUserCrudActions() {

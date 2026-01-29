@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ResourceBundle;
 
 @Getter
 public class ClassModel {
@@ -37,59 +38,61 @@ public class ClassModel {
     private final StringProperty capacityProperty = new SimpleStringProperty();
 
     private final FeedbackActions feedback;
+    private final ResourceBundle resources;
     private final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
 
-    public ClassModel(FeedbackActions feedback) {
+    public ClassModel(FeedbackActions feedback, ResourceBundle resources) {
         this.feedback = feedback;
+        this.resources = resources;
     }
 
     public Class getCls() {
         if (course == null) {
-            feedback.setErrorMessage("Course is required");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.course.required"));
             return null;
         }
 
         ClassType type = typeProperty.getValue();
         if (type == null) {
-            feedback.setErrorMessage("Class type is required");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.type.required"));
             return null;
         }
 
         DayOfWeek dayOfWeek = dayOfWeekProperty.getValue();
         if (dayOfWeek == null) {
-            feedback.setErrorMessage("Day of week is required");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.day.required"));
             return null;
         }
 
         LocalDate validFrom = validFromProperty.getValue();
         if (validFrom == null) {
-            feedback.setErrorMessage("Valid from is required");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.validFrom.required"));
             return null;
         }
 
         LocalDate validTo = validToProperty.getValue();
         if (validTo == null) {
-            feedback.setErrorMessage("Valid to is required");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.validTo.required"));
             return null;
         }
 
         if (validTo.isBefore(validFrom)) {
-            feedback.setErrorMessage("Valid to must be after or equal to valid from");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.validTo.range"));
             return null;
         }
 
-        LocalTime startsAt = parseTime(startsAtProperty.getValue(), "Starts at");
+        LocalTime startsAt = parseTime(startsAtProperty.getValue(), "admin.classes.error.startsAt");
         if (startsAt == null) {
             return null;
         }
 
-        LocalTime endsAt = parseTime(endsAtProperty.getValue(), "Ends at");
+        LocalTime endsAt = parseTime(endsAtProperty.getValue(), "admin.classes.error.endsAt");
         if (endsAt == null) {
             return null;
         }
 
         if (!endsAt.isAfter(startsAt)) {
-            feedback.setErrorMessage("Ends at must be after starts at");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.time.range"));
             return null;
         }
 
@@ -140,16 +143,16 @@ public class ClassModel {
         capacityProperty.setValue(cls.capacity() == null ? null : String.valueOf(cls.capacity()));
     }
 
-    private LocalTime parseTime(String value, String fieldName) {
+    private LocalTime parseTime(String value, String fieldKeyPrefix) {
         if (value == null || value.isBlank()) {
-            feedback.setErrorMessage(fieldName + " is required");
+            feedback.setErrorMessage(resources.getString(fieldKeyPrefix + ".required"));
             return null;
         }
 
         try {
             return LocalTime.parse(value.trim(), timeFormatter);
         } catch (DateTimeParseException e) {
-            feedback.setErrorMessage(fieldName + " must be in HH:mm format");
+            feedback.setErrorMessage(resources.getString(fieldKeyPrefix + ".format"));
             return null;
         }
     }
@@ -162,12 +165,12 @@ public class ClassModel {
         try {
             int capacity = Integer.parseInt(capacityValue.trim());
             if (capacity <= 0) {
-                feedback.setErrorMessage("Capacity must be greater than 0");
+                feedback.setErrorMessage(resources.getString("admin.classes.error.capacity.min"));
                 return null;
             }
             return capacity;
         } catch (NumberFormatException e) {
-            feedback.setErrorMessage("Capacity must be an integer number");
+            feedback.setErrorMessage(resources.getString("admin.classes.error.capacity.integer"));
             return null;
         }
     }

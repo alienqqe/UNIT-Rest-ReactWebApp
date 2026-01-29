@@ -10,6 +10,9 @@ import javafx.stage.Modality;
 import lombok.Setter;
 import sk.upjs.ics.users.User;
 
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
+
 
 public class AdminUserItemController {
     @FXML
@@ -33,6 +36,8 @@ public class AdminUserItemController {
     @FXML
     private Button deleteButton;
 
+    @FXML
+    private ResourceBundle resources;
 
     private User user;
 
@@ -47,7 +52,7 @@ public class AdminUserItemController {
 
         fullNameLabel.setText(user.name() + " " + user.surname());
         emailLabel.setText(user.email());
-        roleChipLabel.setText(String.valueOf(user.role()));
+        roleChipLabel.setText(resources.getString("role." + user.role().name()));
 
         switch (user.role()) {
             case ADMIN -> {
@@ -90,7 +95,7 @@ public class AdminUserItemController {
     public void onDeleteButtonAction(ActionEvent actionEvent) {
         Alert confirm = new Alert(
                 Alert.AlertType.CONFIRMATION,
-                "Do you want to delete user: " + user.name() + " " + user.surname() + " (" + user.email() + ")?",
+                MessageFormat.format(resources.getString("admin.users.delete.confirm"), user.name(), user.surname(), user.email()),
                 ButtonType.YES, ButtonType.CANCEL
         );
         confirm.initOwner(fullNameLabel.getScene().getWindow());
