@@ -2,21 +2,23 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import ActionCard from './ActionCard'
-import { useEntityById } from '../utils/useEntityById'
-import { useEntitiesSearch, EntitySearchItem } from '../utils/useEntitiesSearch'
+import { useEntityById } from '../hooks/useEntityById'
+import { useEntitiesSearch, EntitySearchItem } from '../hooks/useEntitiesSearch'
 import { Major } from '../types/Major'
 import { User } from '../types/User'
 import { Room } from '../types/Room'
-
-type FieldConfig = {
-  name: string
-  label: string
-  placeholder?: string
-  type?: string
-  options?: { value: string; label: string }[]
-}
-
-type FieldMap = Record<string, FieldConfig[]>
+import { toPayload } from '../utils/toPayload'
+import { FieldConfig } from '../types/FieldConfig'
+import {
+  validateRequiredFields,
+  validateNumberFields,
+} from '../utils/validationFunctions'
+import { buildDefaults } from '../utils/buildDefaults'
+import { getErrorMessage } from '../utils/getErrorMessage'
+import { FieldMap } from '../types/FieldMap'
+import { useCreateMutation } from '../hooks/useCreateMutation'
+import { useDeleteMutation } from '../hooks/useDeleteMutation'
+import { useUpdateMutation } from '../hooks/useUpdateMutation'
 
 const createFields: FieldMap = {
   majors: [
@@ -92,74 +94,6 @@ const deleteFields: FieldMap = {
   rooms: [{ name: 'id', label: 'ID', placeholder: 'ID', type: 'number' }],
 }
 
-const buildDefaults = (fields: FieldConfig[]) => {
-  const defaults: Record<string, string> = {}
-  for (const field of fields) {
-    defaults[field.name] = ''
-  }
-  return defaults
-}
-
-// convert data from inputs to record
-const toPayload = (
-  fields: FieldConfig[],
-  values: Record<string, string>,
-  omitKeys: string[] = [],
-) => {
-  const payload: Record<string, unknown> = {}
-  for (const field of fields) {
-    if (omitKeys.includes(field.name)) continue
-    const raw = values[field.name]
-    if (raw === undefined || raw === '') continue
-
-    if (field.type === 'number') {
-      const num = Number(raw)
-      if (!Number.isNaN(num)) {
-        payload[field.name] = num
-      }
-      continue
-    }
-
-    payload[field.name] = raw
-  }
-  return payload
-}
-
-const validateNumberFields = (
-  fields: FieldConfig[],
-  values: Record<string, string>,
-) => {
-  for (const field of fields) {
-    if (field.type !== 'number') continue
-    const raw = values[field.name]
-    if (raw === undefined || raw === '') continue
-    if (Number.isNaN(Number(raw))) {
-      return `${field.label} must be a number`
-    }
-  }
-  return null
-}
-
-const validateRequiredFields = (
-  fields: FieldConfig[],
-  values: Record<string, string>,
-) => {
-  for (const field of fields) {
-    const value = values[field.name]
-    if (!value || value.trim() === '') {
-      return `${field.label} is required`
-    }
-  }
-  return null
-}
-
-const getErrorMessage = (err: unknown) => {
-  if (!err) return null
-  if (err instanceof Error) return err.message
-  if (typeof err === 'string') return err
-  return 'Unexpected error'
-}
-
 const ManageActions = () => {
   const entities = useMemo(
     () =>
@@ -168,6 +102,7 @@ const ManageActions = () => {
         .filter(Boolean),
     [],
   )
+
   const [entity, setEntity] = useState(entities[0] ?? 'majors')
   const [hideSearchResults, setHideSearchResults] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -187,13 +122,55 @@ const ManageActions = () => {
   const [deleteError, setDeleteError] = useState('')
   const [deleteSuccess, setDeleteSuccess] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
-  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? ''
   const { data: existingEntity } = useEntityById(entity, updateValues.id)
   const {
     data: searchResults,
     isFetching: isSearching,
     error: searchError,
   } = useEntitiesSearch(entity, searchTerm)
+
+  const createMutation = useCreateMutation(
+    entity,
+    createFields,
+    createValues,
+    () => {
+      setCreateError('')
+      setCreateSuccess('Created successfully')
+    },
+    (err) => {
+      setCreateSuccess('')
+      setCreateError(err.message ?? 'Failed to create')
+    },
+  )
+
+  const deleteMutation = useDeleteMutation(
+    entity,
+    deleteFields,
+    deleteValues,
+    () => {
+      setDeleteError('')
+      setDeleteSuccess('Deleted successfully')
+    },
+    (err) => {
+      setDeleteSuccess('')
+      setDeleteError(err.message ?? 'Failed to create')
+    },
+  )
+
+  const updateMutation = useUpdateMutation(
+    entity,
+    updateFields,
+    updateValues,
+    existingEntity,
+    () => {
+      setUpdateError('')
+      setUpdateSuccess('Updated successfully')
+    },
+    (err) => {
+      setUpdateSuccess('')
+      setUpdateError(err.message ?? 'Failed to create')
+    },
+  )
 
   const handleEntityChange = (nextEntity: string) => {
     setEntity(nextEntity)
@@ -209,25 +186,6 @@ const ManageActions = () => {
     setDeleteSuccess('')
     setShowPassword(false)
     setHideSearchResults(false)
-  }
-
-  const addMissingFieldsForUpdate = (
-    payload: Record<string, unknown>,
-  ): Record<string, unknown> => {
-    if (!existingEntity) return payload
-    let rest
-
-    if (entity === 'users') {
-      const userPayload = (payload['user'] as Record<string, unknown>) ?? {}
-
-      payload['user'] = { ...userPayload, ...existingEntity }
-      rest = payload
-    } else {
-      rest = { ...existingEntity, ...payload } as Record<string, unknown>
-    }
-
-    delete (rest as Record<string, unknown>).id
-    return rest
   }
 
   const handleSelectSearchResult = (item: EntitySearchItem) => {
@@ -281,142 +239,6 @@ const ManageActions = () => {
     )
   }
 
-  const createMutation = useMutation({
-    mutationFn: async () => {
-      setCreateError('')
-      setCreateSuccess('')
-      if (!baseUrl) {
-        const msg = 'Missing backend URL'
-        setCreateError(msg)
-        throw new Error(msg)
-      }
-      const requiredError = validateRequiredFields(
-        createFields[entity] ?? [],
-        createValues,
-      )
-      if (requiredError) {
-        setCreateError(requiredError)
-        throw new Error(requiredError)
-      }
-      if (entity === 'users' && (createValues.password?.length ?? 0) < 8) {
-        const msg = 'Password must be at least 8 characters'
-        setCreateError(msg)
-        throw new Error(msg)
-      }
-      const numberError = validateNumberFields(
-        createFields[entity] ?? [],
-        createValues,
-      )
-      if (numberError) {
-        setCreateError(numberError)
-        throw new Error(numberError)
-      }
-
-      const basePayload = toPayload(createFields[entity] ?? [], createValues, [
-        'password',
-      ])
-      const payload =
-        entity === 'users' && basePayload.active === undefined
-          ? {
-              user: { ...basePayload, active: true },
-              password: createValues.password ?? '',
-            }
-          : basePayload
-      if (Object.keys(payload).length === 0) {
-        throw new Error('Empty payload')
-      }
-
-      const res = await fetch(`${baseUrl}/${entity}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      if (!res.ok) {
-        let message = `Failed to create ${entity}`
-        try {
-          const errorBody = await res.json()
-          if (typeof errorBody?.message === 'string') {
-            message = errorBody.message
-          }
-        } catch (e) {
-          // ignore parse errors
-        }
-        throw new Error(message)
-      }
-
-      setCreateSuccess('Created successfully')
-    },
-    onError: (err: unknown) =>
-      setCreateError((err as Error).message ?? 'Failed to create'),
-  })
-
-  const updateMutation = useMutation({
-    mutationFn: async () => {
-      const fields = updateFields[entity] ?? []
-      const id = updateValues.id
-      if (!baseUrl || !id) throw new Error('Missing backend URL or ID')
-      setUpdateError('')
-      setUpdateSuccess('')
-
-      const numberError = validateNumberFields(fields, updateValues)
-      if (numberError) {
-        setUpdateError(numberError)
-        throw new Error(numberError)
-      }
-
-      const payload = addMissingFieldsForUpdate(
-        toPayload(fields, updateValues, ['id', 'password']),
-      )
-
-      payload.password = updateValues.password
-
-      const res = await fetch(`${baseUrl}/${entity}/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      if (!res.ok) {
-        throw new Error(`Failed to update ${entity} ${id}`)
-      }
-
-      setUpdateSuccess('Updated successfully')
-    },
-    onError: (err: unknown) =>
-      setUpdateError((err as Error).message ?? 'Failed to update'),
-  })
-
-  const deleteMutation = useMutation({
-    mutationFn: async () => {
-      const id = deleteValues.id
-      if (!baseUrl || !id) throw new Error('Missing backend URL or ID')
-      setDeleteError('')
-      setDeleteSuccess('')
-
-      const numberError = validateNumberFields(
-        deleteFields[entity] ?? [],
-        deleteValues,
-      )
-      if (numberError) {
-        setDeleteError(numberError)
-        throw new Error(numberError)
-      }
-
-      const res = await fetch(`${baseUrl}/${entity}/${id}`, {
-        method: 'DELETE',
-      })
-
-      if (!res.ok) {
-        throw new Error(`Failed to delete ${entity} ${id}`)
-      }
-
-      setDeleteSuccess('Deleted successfully')
-    },
-    onError: (err: unknown) =>
-      setDeleteError((err as Error).message ?? 'Failed to delete'),
-  })
-
   const renderFields = (
     fields: FieldConfig[],
     values: Record<string, string>,
@@ -425,10 +247,7 @@ const ManageActions = () => {
     fields.map((field) => {
       if (field.name === 'password') {
         return (
-          <div
-            key={field.name}
-            className='relative flex items-center'
-          >
+          <div key={field.name} className='relative flex items-center'>
             <input
               className='w-full rounded-md border border-zinc-200 pr-10 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100'
               placeholder={field.placeholder ?? field.label}
@@ -444,14 +263,40 @@ const ManageActions = () => {
             >
               {showPassword ? (
                 // crossed eye
-                <svg xmlns='http://www.w3.org/2000/svg' className='h-5 w-5' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth='1.5'>
-                  <path strokeLinecap='round' strokeLinejoin='round' d='M3 3l18 18M9.88 9.88a3 3 0 104.24 4.24M6.1 6.1A9.74 9.74 0 003 12c1.5 2.7 4.7 6 9 6 1.7 0 3.2-.5 4.5-1.3m2.4-2.2c.6-.7 1.1-1.5 1.6-2.5-1.5-2.7-4.7-6-9-6-.9 0-1.7.1-2.5.3' />
+                <svg
+                  xmlns='http://www.w3.org/2000/svg'
+                  className='h-5 w-5'
+                  fill='none'
+                  viewBox='0 0 24 24'
+                  stroke='currentColor'
+                  strokeWidth='1.5'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    d='M3 3l18 18M9.88 9.88a3 3 0 104.24 4.24M6.1 6.1A9.74 9.74 0 003 12c1.5 2.7 4.7 6 9 6 1.7 0 3.2-.5 4.5-1.3m2.4-2.2c.6-.7 1.1-1.5 1.6-2.5-1.5-2.7-4.7-6-9-6-.9 0-1.7.1-2.5.3'
+                  />
                 </svg>
               ) : (
                 // eye
-                <svg xmlns='http://www.w3.org/2000/svg' className='h-5 w-5' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth='1.5'>
-                  <path strokeLinecap='round' strokeLinejoin='round' d='M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z' />
-                  <path strokeLinecap='round' strokeLinejoin='round' d='M15 12a3 3 0 11-6 0 3 3 0 016 0z' />
+                <svg
+                  xmlns='http://www.w3.org/2000/svg'
+                  className='h-5 w-5'
+                  fill='none'
+                  viewBox='0 0 24 24'
+                  stroke='currentColor'
+                  strokeWidth='1.5'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    d='M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'
+                  />
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    d='M15 12a3 3 0 11-6 0 3 3 0 016 0z'
+                  />
                 </svg>
               )}
             </button>
@@ -548,7 +393,11 @@ const ManageActions = () => {
           title='Send POST'
           subtitle='Draft a new entity to create.'
           accent='primary'
-          onAction={() => createMutation.mutate()}
+          onAction={() => {
+            setCreateError('')
+            setCreateSuccess('')
+            createMutation.mutate()
+          }}
           actionLabel='Send POST'
         >
           <div className='space-y-2'>

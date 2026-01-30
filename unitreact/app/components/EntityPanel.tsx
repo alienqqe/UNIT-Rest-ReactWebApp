@@ -1,47 +1,18 @@
 'use client'
 import React from 'react'
-import { useQuery } from '@tanstack/react-query'
 import SelectEntity from './SelectEntity'
 import FetchButton from './FetchButton'
 import ExportButton from './ExportButton'
 import { useEntityStore } from '../stores/useEntityStore'
-import { mapMajors } from '../utils/mapMajors'
-import { mapRooms } from '../utils/mapRooms'
-import { mapUsers } from '../utils/mapUsers'
 import { Major } from '../types/Major'
 import { User } from '../types/User'
 import { Room } from '../types/Room'
+import { useEntityGet } from '../hooks/useEntityGet'
 
-const EntityActionsCard = () => {
+const EntityPanel = () => {
   const { entitySelected } = useEntityStore()
 
-  const fetchSelected = async () => {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_URL}/${entitySelected}`,
-    )
-
-    if (!res.ok) {
-      throw new Error('Network res was not ok')
-    }
-
-    const raw = await res.json()
-    switch (entitySelected) {
-      case 'majors':
-        return mapMajors(raw)
-      case 'users':
-        return mapUsers(raw)
-      case 'rooms':
-        return mapRooms(raw)
-      default:
-        return raw
-    }
-  }
-
-  const { data, isFetching, error, refetch } = useQuery({
-    queryKey: ['entity', entitySelected],
-    queryFn: fetchSelected,
-    enabled: false, // run only when requested
-  })
+  const { data, isFetching, error, refetch } = useEntityGet(entitySelected)
 
   const handleExport = () => {
     if (!data) return
@@ -152,4 +123,4 @@ const EntityActionsCard = () => {
   )
 }
 
-export default EntityActionsCard
+export default EntityPanel

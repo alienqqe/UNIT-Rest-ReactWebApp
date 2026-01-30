@@ -1,4 +1,4 @@
-import EntityActionsCard from './components/EntityActionsCard'
+import EntityPanel from './components/EntityPanel'
 import PageHeader from './components/PageHeader'
 
 export default function Home() {
@@ -9,7 +9,7 @@ export default function Home() {
         title='Fetch data from the REST API'
         description='Pick an entity and run a manual fetch. Mapped results are shown below.'
       />
-      <EntityActionsCard />
+      <EntityPanel />
     </section>
   )
 }
