@@ -1,18 +1,12 @@
 'use client'
 import React, { useMemo, useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
 import ActionCard from './ActionCard'
 import { useEntityById } from '../hooks/useEntityById'
 import { useEntitiesSearch, EntitySearchItem } from '../hooks/useEntitiesSearch'
 import { Major } from '../types/Major'
 import { User } from '../types/User'
 import { Room } from '../types/Room'
-import { toPayload } from '../utils/toPayload'
 import { FieldConfig } from '../types/FieldConfig'
-import {
-  validateRequiredFields,
-  validateNumberFields,
-} from '../utils/validationFunctions'
 import { buildDefaults } from '../utils/buildDefaults'
 import { getErrorMessage } from '../utils/getErrorMessage'
 import { FieldMap } from '../types/FieldMap'
@@ -94,14 +88,12 @@ const deleteFields: FieldMap = {
   rooms: [{ name: 'id', label: 'ID', placeholder: 'ID', type: 'number' }],
 }
 
+const ENTITIES = (process.env.NEXT_PUBLIC_ENTITIES ?? 'majors,users,rooms')
+  .split(',')
+  .filter(Boolean)
+
 const ManageActions = () => {
-  const entities = useMemo(
-    () =>
-      (process.env.NEXT_PUBLIC_ENTITIES ?? 'majors,users,rooms')
-        .split(',')
-        .filter(Boolean),
-    [],
-  )
+  const entities = ENTITIES
 
   const [entity, setEntity] = useState(entities[0] ?? 'majors')
   const [hideSearchResults, setHideSearchResults] = useState(false)
@@ -205,11 +197,11 @@ const ManageActions = () => {
     const getLabel = (item: EntitySearchItem) => {
       switch (entity) {
         case 'majors':
-          return `${(item as Major).code} - ${(item as Major).name}`
+          return `${(item as Major).code} - ${(item as Major).name} (id: ${(item as Major).id})`
         case 'users':
-          return `${(item as User).name} ${(item as User).surname} - ${(item as User).email}`
+          return `${(item as User).role} - ${(item as User).name} ${(item as User).surname} - ${(item as User).email} (id: ${(item as User).id})`
         case 'rooms':
-          return `${(item as Room).code} - ${(item as Room).location ?? ''}`
+          return `${(item as Room).code} - ${(item as Room).location} (id: ${(item as Room).id})`
         default:
           return JSON.stringify(item)
       }
